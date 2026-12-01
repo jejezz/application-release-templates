@@ -13,9 +13,17 @@
 ## 1. 준비 (처음 한 번)
 
 1. 작업 폴더: 앱 저장소들이 모여 있는 폴더(이 저장소의 부모, 보통 `~/FlutterProject`)에서 한다. 없는 저장소는 `gh repo clone jejezz/<이름>` 으로 받는다.
-2. 도구 확인: `git`, `gh auth status`, `python3`(3.9+), `flutter --version`, `dotnet --version`(Avalonia 용). 없는 도구는 "그 종류의 앱은 검증 없이 편집만 함"으로 표시하고 계속한다. 도구를 설치하는 일은 사용자에게 먼저 묻는다.
-3. 이 저장소의 `fonts/GowunDodum-Regular.ttf` 와 `fonts/OFL-GowunDodum.txt` 가 **복사 원본**이다. 파일이 이 저장소에 있는지 `file` 로 확인한다(TrueType).
-4. **스크립트 만들기**: 이 저장소에 `tools/replace_font.py` 를 만든다(아래 §3). 만든 뒤 `python3 -I -m py_compile` 로 확인하고, 시험용으로 앱 하나에서 `--dry-run` 을 돌려 출력이 맞는지 확인한 다음 사용한다. 이 저장소 작업은 브랜치(`feat/replace-font-script`)에서 하고, 병합과 푸시는 사용자에게 묻는다.
+2. **운영체제 확인**(`$env:OS`, `uname`)과 도구 확인: `git`, `gh auth status`, 파이썬(Windows 는 `python` 또는 `py -3`, 그 밖에는 `python3`, 3.9+), `flutter --version`, `dotnet --version`(Avalonia 용). 없는 도구는 "그 종류의 앱은 검증 없이 편집만 함"으로 표시하고 계속한다. 도구를 설치하는 일은 사용자에게 먼저 묻는다.
+3. 이 저장소의 `fonts/GowunDodum-Regular.ttf` 와 `fonts/OFL-GowunDodum.txt` 가 **복사 원본**이다. 파일이 이 저장소에 있는지 확인하고, TrueType 인지는 첫 4바이트(`00 01 00 00`)로 확인한다(Windows 에는 `file` 명령이 없다).
+
+### 1-1. Windows 에서 지킬 것 (이 작업을 돌리는 컴퓨터는 Windows 다)
+
+- 셸은 PowerShell 이다. bash 전용 문법(`$(...)`, `&&` 체인을 파이프와 섞는 것, `grep`, `sed`, `ls -la`)을 쓰지 않는다. 검색은 `git grep`, 파일 조작은 파이썬 스크립트나 PowerShell 명령을 쓴다.
+- **줄바꿈 보존**: 저장소 파일이 CRLF 일 수 있다. `tools/replace_font.py` 는 파일을 `newline=''` 으로 읽고 써서 **원래 줄바꿈을 그대로 유지**하고, UTF-8(BOM 없음)로 저장한다. 변경 뒤 `git diff --stat` 로 파일 전체가 바뀐 것처럼 보이지 않는지(줄바꿈 때문에 거대한 diff 가 생기지 않았는지) 확인한다.
+- 파일 경로는 `pathlib` 로 다루고 `/` 와 `\` 를 섞어 하드코딩하지 않는다. 저장소는 짧은 경로(예: `C:\work`)에 둔다. 경로가 260자를 넘어 실패하면 `git config --global core.longpaths true` 를 사용자에게 묻고 설정한다.
+- 빌드 대상: Windows 에서는 `flutter build windows --release`(Visual Studio 필요)만 검증한다. macOS 전용 저장소(예: `allwinner-flashing-tool-macos`)와 macOS/Linux 대상은 **편집만 하고** 표에 "macOS 빌드 검증 없음"으로 적는다. `flutter analyze` 와 `flutter test` 는 OS 와 무관하게 돌린다.
+- `python3 -I` 는 Windows 에서 `python -I` 또는 `py -3 -I` 로 읽는다.
+4. **스크립트 만들기**: 이 저장소에 `tools/replace_font.py` 를 만든다(아래 §3). 만든 뒤 격리 모드로 `py_compile` 을 돌려 확인하고, 시험용으로 앱 하나에서 `--dry-run` 을 돌려 출력이 맞는지 확인한 다음 사용한다. 이 저장소 작업은 브랜치(`feat/replace-font-script`)에서 하고, 병합과 푸시는 사용자에게 묻는다.
 5. `migration/gowun-dodum/APPS.md` 의 표가 진행 상태의 **유일한 기준**이다. 앱 하나를 끝낼 때마다 상태·브랜치·커밋·검증 결과를 갱신한다(이 파일의 변경은 로컬에 모아 두었다가 체크포인트에서 푸시를 묻는다). 세션이 끊겨도 이 표를 읽고 이어갈 수 있게 한다.
 
 ## 2. 앱별 절차 (모든 앱 공통 규칙)
@@ -53,7 +61,7 @@
   - `PLAN.md` 등 문서의 "SeoulNamsan 400/700/800" 같은 문구
 - **리포트**: 앱마다 `FontWeight.w300`, `w800` 등 굵기 사용 횟수를 세어 출력한다. `w300` 이 있으면 "굵기 300 앱"으로 표시한다. 스크립트가 처리하지 못한 `namsan|남산` 참조는 파일과 줄을 출력한다.
 - 이 저장소의 기존 `tools/audit_app.py` 가 고운돋움 기준으로 이미 갱신되어 있다. 교체 뒤 같은 앱에서 `audit_app.py` 를 돌려 글꼴 관련 항목이 통과하는지 확인한다.
-- 파이썬 도구는 `python3 -I`(격리 모드)로 실행하고, 받은 외부 파일에서 코드를 실행하지 않는다.
+- 파이썬 도구는 격리 모드(`python3 -I`, Windows 는 `python -I`)로 실행하고, 받은 외부 파일에서 코드를 실행하지 않는다.
 
 ## 4. 종류별 절차
 
