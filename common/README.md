@@ -18,6 +18,7 @@
 | [`lib/about/extra_licenses.dart`](lib/about/extra_licenses.dart) | `lib/about/extra_licenses.dart` | [licensing.md](../conventions/licensing.md) §2 |
 | [`l10n/common_ko.arb`](l10n/common_ko.arb), [`common_en.arb`](l10n/common_en.arb) | `lib/l10n/app_ko.arb`, `app_en.arb`에 **키를 합침** | [localization.md](../conventions/localization.md) |
 | [`tool/icon/generate_icons.py`](tool/icon/generate_icons.py), [`render_svg.swift`](tool/icon/render_svg.swift) | `tool/icon/` | [icons.md](../conventions/icons.md) |
+| [`tool/icon/phosphor_icons.py`](tool/icon/phosphor_icons.py), [`phosphor.json`](tool/icon/phosphor.json) (Phosphor Duotone을 쓸 때) | `tool/icon/` | [icons.md](../conventions/icons.md) "Flutter에서 쓰는 법" |
 | [`scripts/bump-version.sh`](scripts/bump-version.sh) | `scripts/bump-version.sh` | [versioning.md](../conventions/versioning.md) §5 |
 | [`tool/readme/`](tool/readme/) | `tool/readme/` | [readme-guide.md](../conventions/readme-guide.md) — README 템플릿(en/ko), `init_readme.py`, `check_readme.py`, `capture.sh`(창 캡처·녹화·GIF), `frame.py` |
 
