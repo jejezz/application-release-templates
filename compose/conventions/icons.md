@@ -9,8 +9,8 @@ Flutter용 [icons.md](../../conventions/icons.md)의 Compose 판입니다. 앱 �
 세트**로 표현합니다. 필수가 아니라 권고이고, 이유와 세부 규칙(한 앱은 Duotone 하나로
 통일, 쓰지 않는 곳, 대신 쓰는 경우)은 Flutter 규약의 해당 절과 같습니다.
 
-- **형태**: Phosphor 공식 SVG의 `duotone` 폴더를 씁니다. Compose에는 Flutter의
-  `phosphor_flutter`에 해당하는 공식 패키지를 확인하지 못했으므로, SVG를
+- **형태**: Phosphor 공식 SVG의 `duotone` 폴더를 씁니다. Compose용 공식 패키지를
+  확인하지 못했으므로, SVG를
   벡터 리소스(Android Vector Drawable 또는 `ImageVector`)로 변환해 `src/main/resources`
   (또는 앱의 리소스 위치)에 둡니다.
 - **색**: 아이콘은 `LocalContentColor`(또는 `Icon`의 `tint`)를 따르게 합니다. 보조

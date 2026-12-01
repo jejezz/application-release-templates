@@ -199,8 +199,57 @@ python3 tool/icon/generate_icons.py <고양이 이미지 경로>   # assets/icon
 
 | 환경 | 쓰는 방법 |
 |---|---|
-| Flutter | `phosphor_flutter` 패키지의 Duotone 클래스(`PhosphorIcon(PhosphorIconsDuotone.…)`). 앱의 공통 위젯 한 곳에서 감싸 크기·색을 맞춥니다 |
+| Flutter | 패키지를 의존성으로 넣지 않고 **Duotone 글꼴만 가져옵니다**(아래 "Flutter에서 쓰는 법"). 공통 위젯 `AppIcon(AppIcons.…)` 하나로만 그립니다 |
 | Compose | Phosphor 공식 SVG(`duotone` 폴더)를 벡터 리소스로 변환해 씁니다. 색은 `LocalContentColor`를 따르게 해 테마 색이 적용됩니다. 변환 방법은 Compose 규약([icons.md](../compose/conventions/icons.md))을 따릅니다 |
+
+#### Flutter에서 쓰는 법
+
+> **`phosphor_flutter`를 pubspec에 넣지 않습니다.** 2.1.0(2024-05, 2026-12 현재 최신)은
+> `IconData`를 상속해서 `The class 'IconData' can't be extended outside of its library
+> because it's a final class` 오류로 컴파일되지 않습니다. 고친 버전이 나오면 이 절을
+> 다시 봅니다.
+
+1. [`common/tool/icon/`](../common/tool/icon/)의 `phosphor_icons.py`와 `phosphor.json`을
+   앱의 `tool/icon/`에 복사합니다.
+2. `phosphor.json`에 앱이 쓰는 아이콘을 `"앱에서 부르는 이름": "Phosphor 이름"`으로 적습니다.
+   Phosphor 이름은 camelCase입니다(`pencil-simple` → `pencilSimple`).
+3. 앱 저장소 루트에서 실행합니다. 첫 줄은 PC마다 한 번이며, pubspec은 바뀌지 않습니다.
+
+   ```sh
+   dart pub cache add phosphor_flutter --version 2.1.0
+   python3 tool/icon/phosphor_icons.py
+   ```
+
+   글꼴(`assets/fonts/phosphor_duotone.ttf`), 라이선스(`assets/licenses/phosphor.txt`),
+   `lib/theme/app_icons.dart`가 생깁니다. 셋 다 커밋하므로 빌드와 CI에는 패키지가 필요
+   없습니다.
+4. pubspec에 글꼴을 등록합니다. 라이선스는 [licensing.md](licensing.md) §2대로
+   `extra_licenses.dart`에 더합니다.
+
+   ```yaml
+   flutter:
+     fonts:
+       - family: PhosphorDuotone
+         fonts:
+           - { asset: assets/fonts/phosphor_duotone.ttf }
+   ```
+
+5. 화면에서는 `Icon(Icons.…)` 대신 `AppIcon(AppIcons.settings)`를 씁니다. Material 위젯이
+   스스로 넣는 아이콘(뒤로·닫기 단추, `SegmentedButton`의 체크)은 테마에서 바꿉니다.
+
+   ```dart
+   ThemeData(
+     actionIconTheme: ActionIconThemeData(
+       backButtonIconBuilder: (_) => const AppIcon(AppIcons.back),
+       closeButtonIconBuilder: (_) => const AppIcon(AppIcons.close),
+     ),
+     segmentedButtonTheme: const SegmentedButtonThemeData(selectedIcon: AppIcon(AppIcons.check)),
+   )
+   ```
+
+`app_icons.dart`의 아이콘은 `const IconData`라서 release 빌드에서 쓰는 글자만 남습니다
+(Snapdock에서 47개 아이콘이 약 15KB). 아이콘을 모두 옮긴 앱은 `lib/`에 `Icons.`가 없는지
+검사하는 테스트를 두면 다시 섞이지 않습니다.
 
 ### 기존 선택지 (A·B)
 
