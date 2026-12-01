@@ -462,22 +462,22 @@ class Audit:
             self.add('license.file', a, 'fail', f'LICENSE holder is not {HOLDER}', f'Copyright (c) <year> {HOLDER}', doc)
         else:
             self.add('license.file', a, 'pass', 'LICENSE ' + ('MIT' if 'MIT License' in lic else 'present'))
-        if 'SeoulNamsan' in self.read('pubspec.yaml'):
-            ok = self.exists('assets/licenses/seoul-namsan.txt') and 'registerExtraLicenses' in self.lib_dart()
+        if 'GowunDodum' in self.read('pubspec.yaml'):
+            ok = self.exists('assets/licenses/gowun-dodum.txt') and 'registerExtraLicenses' in self.lib_dart()
             self.add('license.font', a, 'pass' if ok else 'fail',
-                     'SeoulNamsan license ' + ('registered' if ok else 'not registered'),
-                     '' if ok else 'assets/licenses/seoul-namsan.txt + registerExtraLicenses() in main()', doc)
+                     'GowunDodum license ' + ('registered' if ok else 'not registered'),
+                     '' if ok else 'assets/licenses/gowun-dodum.txt + registerExtraLicenses() in main()', doc)
 
     def fonts(self) -> None:
         a, doc = 'fonts', 'fonts.md'
         pub = self.read('pubspec.yaml')
-        if 'SeoulNamsan' not in pub:
-            self.add('fonts.family', a, 'warn', 'SeoulNamsan not bundled', 'bundle 400/700/800 (unless a macos_ui utility)', doc)
+        if 'GowunDodum' not in pub:
+            self.add('fonts.family', a, 'warn', 'GowunDodum not bundled', 'bundle GowunDodum-Regular.ttf, weight 400 (unless a macos_ui utility)', doc)
             return
-        if re.search(r'weight:\s*300', pub):
-            self.add('fonts.weights', a, 'warn', 'SeoulNamsan 300 bundled (~4 MB)', 'bundle 400/700/800 only', doc)
+        if re.search(r'weight:\s*(?!400\b)\d+', pub):
+            self.add('fonts.weights', a, 'warn', 'GowunDodum declared with a weight other than 400', 'GowunDodum has a single 400 weight', doc)
         else:
-            self.add('fonts.weights', a, 'pass', 'SeoulNamsan weights ok')
+            self.add('fonts.weights', a, 'pass', 'GowunDodum weight ok (400 only)')
         if 'fontFamilyFallback' in self.lib_dart():
             self.add('fonts.fallback', a, 'pass', 'fontFamilyFallback set')
         else:
