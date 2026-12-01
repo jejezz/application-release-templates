@@ -7,7 +7,7 @@ Flutter용 [licensing.md](../../conventions/licensing.md)의 Compose 판입니�
 
 - 공개 저장소는 MIT, 비공개는 한 줄 고지. `LICENSE`는 필수이고 MIT 원문 그대로 첫 줄(저작권자·연도)만 바꿉니다.
   값은 [identity.md](identity.md)의 `app.copyrightHolder`, `app.firstReleaseYear`입니다.
-- README 끝의 `## 라이선스` 절, Icons8·SeoulNamsan·LGPL·GPL 조건, 새 의존성이 MIT/BSD/Apache-2.0/Zlib/OFL이
+- README 끝의 `## 라이선스` 절, Icons8·고운돋움(OFL)·LGPL·GPL 조건, 새 의존성이 MIT/BSD/Apache-2.0/Zlib/OFL이
   아니면 PR 설명에 이유를 적는 규칙.
 - MIT 앱의 설치 프로그램에는 라이선스 동의 화면을 넣지 않습니다.
 

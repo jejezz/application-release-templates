@@ -67,7 +67,7 @@
    pip3 install pillow
    python3 tool/icon/generate_icons.py <고양이 이미지 경로>
    ```
-6. **라이선스 원문** — `assets/licenses/seoul-namsan.txt` 등을 넣고
+6. **라이선스 원문** — `assets/licenses/gowun-dodum.txt` 등을 넣고
    `main()`에서 `runApp` 전에 `registerExtraLicenses()`를 부릅니다.
 7. **정보 창 연결** — 앱 바 오른쪽 끝에:
    ```dart

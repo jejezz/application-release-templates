@@ -2,46 +2,48 @@
 
 ## 현재 상태
 
-- Material 앱 5개가 모두 **SeoulNamsan**(서울남산체) 300/400/700/800을
-  같은 `pubspec.yaml` 블록으로 번들합니다.
-  - TTF 한 개가 약 4 MB라서, 글꼴만으로 **앱마다 약 16 MB**를 차지합니다.
-- 기본 글꼴 지정은 대부분 `ThemeData(fontFamily: 'SeoulNamsan')`입니다.
-  - portside만 모든 텍스트 스타일을 `w300`, `fontSize - 1`로 강제합니다.
-- 고정폭 글꼴 지정이 앱마다 다릅니다.
-  - daylight, dove: `'monospace'`
-  - allwinner: `'Menlo'`
-  - portside: 사용자가 고르는 목록
-- `fontFamilyFallback`을 둔 앱은 없습니다. SeoulNamsan에 없는 글자(일부
-  한자, 기호, 다른 언어)는 OS가 임의로 대체합니다.
-- 글꼴 라이선스 파일을 넣은 앱이 없습니다.
+- 기본 글꼴은 **고운돋움**(Gowun Dodum, SIL OFL 1.1)입니다. 이 저장소의
+  `fonts/`에 `GowunDodum-Regular.ttf`와 라이선스 `OFL-GowunDodum.txt`를 둡니다.
+  - 이전에는 서울남산체를 썼습니다. 서울시 서울서체 안내가 "판매·유상양도·무단배포는
+    허용되지 않음"이라 글꼴 파일을 저장소나 설치 파일에 넣어 배포할 수 없어 교체했습니다.
+    OFL은 라이선스 전문과 저작권 표시를 함께 두면 번들 배포를 허용합니다.
+  - TTF 한 개가 약 7 MB입니다. 굵기가 하나뿐이라 앱당 글꼴 용량은 약 7 MB입니다.
+- 기본 글꼴 지정은 `ThemeData(fontFamily: 'GowunDodum')`입니다.
+- 고정폭 글꼴 지정이 앱마다 다릅니다 (아래 §4 참고).
+- 글꼴 라이선스 파일을 넣은 앱이 없었습니다.
+- 이미 만들어진 앱은 이 규칙으로 따로 옮겨야 합니다 (이 저장소만 먼저 바꿨습니다).
 
 ## 규칙
 
-### 1. 기본 글꼴: SeoulNamsan
+### 1. 기본 글꼴: GowunDodum
 
-- UI 전체에 SeoulNamsan을 씁니다. 한국어와 영어 모두 이 글꼴로 표시합니다.
-- 번들하는 굵기는 **400 / 700 / 800 세 가지**입니다.
-  - 300(Light)은 작은 크기에서 가독성이 떨어지므로 뺍니다. 그만큼 약
-    4 MB가 줄어듭니다.
+- UI 전체에 고운돋움을 씁니다. 한국어와 영어 모두 이 글꼴로 표시합니다.
+- 고운돋움은 **굵기가 400(Regular) 하나뿐**입니다 (글꼴 파일의
+  `OS/2.usWeightClass`가 400). 굵은 글씨(w700 등)는 굵은 글꼴 파일이 없으므로
+  Flutter가 합성(faux bold)할지는 확인하지 못했습니다. 앱에서 굵은 글씨 모양을
+  확인해야 합니다.
   - portside처럼 전체 굵기를 강제로 낮추는 것은 금지합니다.
-- 글꼴 파일 위치와 선언은 아래로 통일합니다.
+- 글꼴 파일 위치와 선언은 아래로 통일합니다. 파일은 이 저장소 `fonts/`에서 복사합니다.
   ```yaml
   flutter:
     fonts:
-      - family: SeoulNamsan
+      - family: GowunDodum
         fonts:
-          - { asset: assets/fonts/seoul_namsan_regular.ttf, weight: 400 }
-          - { asset: assets/fonts/seoul_namsan_bold.ttf, weight: 700 }
-          - { asset: assets/fonts/seoul_namsan_extra_bold.ttf, weight: 800 }
+          - { asset: assets/fonts/GowunDodum-Regular.ttf, weight: 400 }
   ```
 - 🟡 TODO: 용량을 더 줄이려면 KS X 1001 한글 2,350자 + 라틴 문자로
-  서브셋한 TTF를 공통 패키지(`zoomon_ui`)에 한 번만 두는 방법을
-  검토합니다. 파일당 1 MB 이하가 목표입니다.
+  서브셋한 TTF를 쓰는 방법을 검토합니다. OFL은 수정본 배포를 허용하지만
+  Reserved Font Name이 있으면 원래 이름을 쓸 수 없습니다. 이 글꼴의
+  `OFL.txt` 머리말에는 Reserved Font Name 지정이 없으므로 같은 이름을 써도
+  되는지는 다시 확인하고 정합니다.
 
 ### 2. 대체 글꼴 (fallback)
 
-SeoulNamsan에 없는 글자는 OS 한글 글꼴로 넘깁니다. 이렇게 하면 사용자가
-만든 파일 이름이나 외부 데이터에 어떤 문자가 와도 두부(□)가 나오지
+고운돋움에 없는 글자는 OS 한글 글꼴로 넘깁니다. 글꼴 파일을 확인한 결과
+(fontTools로 읽음) 고운돋움은 한글 완성형 11,172자와 호환 자모
+(U+3131–318E) 94자, ASCII 95자를 모두 담고 있지만 **한자(U+4E00–9FFF)는 하나도
+없습니다**. 한자나 기호, 다른 언어 글자는 대체 글꼴이 필요합니다. 이렇게 하면
+사용자가 만든 파일 이름이나 외부 데이터에 어떤 문자가 와도 두부(□)가 나오지
 않습니다.
 
 ```dart
@@ -51,7 +53,7 @@ const kFontFallback = [
   'Noto Sans CJK KR',    // Linux, Android
   'Noto Sans KR',
 ];
-ThemeData(fontFamily: 'SeoulNamsan', fontFamilyFallback: kFontFallback);
+ThemeData(fontFamily: 'GowunDodum', fontFamilyFallback: kFontFallback);
 ```
 
 ### 3. 사용자 콘텐츠는 시스템 글꼴 사용
@@ -97,5 +99,7 @@ daylight의 글자 크기 조절(1.0 / 1.15 / 0.9)은 **선택 사항**입니다
 
 ### 7. 라이선스
 
-SeoulNamsan의 라이선스 원문을 `assets/licenses/seoul-namsan.txt`에 두고
-`LicenseRegistry`에 등록합니다 ([licensing.md](licensing.md)).
+고운돋움의 OFL 1.1 전문(`fonts/OFL-GowunDodum.txt`)을 앱의
+`assets/licenses/gowun-dodum.txt`에 두고 `LicenseRegistry`에 등록합니다
+([licensing.md](licensing.md)). 저작권 표시는 `Copyright 2021 The Gowun Dodum
+Project Authors (https://github.com/yangheeryu/Gowun-Dodum)`입니다.

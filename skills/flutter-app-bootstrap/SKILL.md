@@ -110,13 +110,12 @@ Assets:
 - **Icon**: app prop glyph at `assets/icon/source_glyph.png`, `assets/icon/cat.json`
   (app id), then `python3 tool/icon/generate_icons.py <cat image>`. The prop is the
   main figure, the cat a small badge (conventions/icons.md).
-- **Fonts**: copy SeoulNamsan 400/700/800 TTFs from another app
-  (`~/FlutterProject/*/assets/fonts/seoul_namsan_{regular,bold,extra_bold}.ttf`)
-  and declare them as in `fonts.md` §1.
-- **Font license**: `assets/licenses/seoul-namsan.txt`. Use the official notice
-  from https://www.seoul.go.kr/seoul/font.do if you can fetch it; otherwise
-  write a short notice with that URL, mark it "원문 필요", and list it as a
-  remaining item. Don't compose license wording yourself (`licensing.md` §3).
+- **Fonts**: copy `fonts/GowunDodum-Regular.ttf` from this repository
+  (`jejezz/application-release-templates`) to `assets/fonts/` and declare it as in
+  `fonts.md` §1 (Gowun Dodum has a single 400 weight).
+- **Font license**: copy `fonts/OFL-GowunDodum.txt` from this repository to
+  `assets/licenses/gowun-dodum.txt` (full OFL 1.1 text; don't compose license
+  wording yourself, `licensing.md` §3).
 
 ## 4. Release pipeline (`workflow.md`, `packaging.md`)
 

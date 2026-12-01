@@ -40,7 +40,7 @@
 | [licensing.md](licensing.md) | 앱 라이선스, 서드파티 고지, 폰트/아이콘 저작자 표시 |
 | [ui-ux.md](ui-ux.md) | Saturn 디자인 언어, 토큰, 밀도, 창 크기, 상태 화면, 단축키, 입력 |
 | [window-placement.md](window-placement.md) | 창 시작 위치: 듀얼 모니터·배율이 다른 Windows에서 `center: true`를 쓰지 않는 이유와 `placeWindowAtStartup` |
-| [fonts.md](fonts.md) | SeoulNamsan, 대체 글꼴, 고정폭 글꼴, 사용자 콘텐츠 글꼴 |
+| [fonts.md](fonts.md) | GowunDodum, 대체 글꼴, 고정폭 글꼴, 사용자 콘텐츠 글꼴 |
 | [localization.md](localization.md) | gen-l10n, 한국어 기준 + 영어, 언어 선택 방식, 설정 저장 키, 날짜·숫자 형식 |
 | [settings.md](settings.md) | 설정 창(테마·색 구성·글자 크기·언어를 한곳에), 색 구성 6종, 색을 테마에서 읽는 규칙 — **가능하면** 적용 |
 | [theming.md](theming.md) | 시스템/라이트/다크, 색 토큰, 전환 UI, 창 테두리 밝기 |
@@ -74,7 +74,7 @@
    ([versioning.md](versioning.md)). 이후에는 `scripts/bump-version.sh`로 올립니다.
 7. **앱 골격** — 첫 화면을 만들기 전에 아래를 먼저 깝니다.
    - Saturn 테마 토큰과 공통 위젯 ([ui-ux.md](ui-ux.md))
-   - SeoulNamsan과 대체 글꼴 ([fonts.md](fonts.md))
+   - GowunDodum과 대체 글꼴 ([fonts.md](fonts.md))
    - gen-l10n ko/en과 언어 전환 ([localization.md](localization.md))
    - 시스템/라이트/다크 전환 ([theming.md](theming.md))
    - `window_manager` 창 크기·시작 위치 — **필수 확인**:

@@ -5,8 +5,8 @@
 - LICENSE 파일: allwinner와 saturn에는 없습니다. 나머지는 MIT이지만
   저작권자 이름이 `jyahn` / `Jong-yun Ahn` / `Jongyun Ahn`으로 다릅니다.
 - 오픈소스 라이선스 화면(`LicensePage`): 어느 앱에도 없습니다.
-- 에셋 저작자 표시: 모든 앱이 Icons8 아이콘(유료 플랜)과 SeoulNamsan
-  폰트를 쓰는데, 폰트 라이선스를 등록한 앱은 없습니다.
+- 에셋 저작자 표시: 모든 앱이 Icons8 아이콘(유료 플랜)과 글꼴(옛 서울남산체, 현재는 고운돋움)을
+  쓰는데, 글꼴 라이선스를 등록한 앱은 없었습니다.
 - portside의 README에 libserialport(LGPL v3) 사용이 적혀 있습니다.
 
 ## 규칙
@@ -44,8 +44,8 @@ Copyright (c) 2026 Jongyun Ahn
 void registerExtraLicenses() {
   LicenseRegistry.addLicense(() async* {
     yield LicenseEntryWithLineBreaks(
-      ['SeoulNamsan'],
-      await rootBundle.loadString('assets/licenses/seoul-namsan.txt'),
+      ['GowunDodum'],
+      await rootBundle.loadString('assets/licenses/gowun-dodum.txt'),
     );
   });
   // Icons8, libserialport 등도 같은 방식
@@ -60,7 +60,7 @@ void registerExtraLicenses() {
 |---|---|---|
 | **Icons8** (유료 플랜 사용 중) | 저작자 표시 의무 없음 | 정보 창에 표시하지 않습니다. README 크레딧은 선택. 구독을 해지하면 새로 받는 에셋에는 무료 플랜 조건(저작자 표시와 링크)이 적용되므로, 그때는 정보 창에 한 줄을 넣습니다 |
 | **Phosphor Icons** (MIT) | 저작권 고지와 MIT 원문 유지 | Flutter는 `phosphor_flutter`가 pub 패키지라 `showLicensePage`에 자동으로 나옵니다. SVG 파일을 직접 가져오면 MIT 원문을 `assets/licenses/phosphor.txt`에 두고 등록(위 2번)합니다 |
-| **SeoulNamsan 폰트** (서울시) | 무료 사용 가능, 폰트 파일 단독 판매 금지. 출처마다 공공누리 유형이 다르게 적혀 있으므로 [서울시 서체 페이지](https://www.seoul.go.kr/seoul/font.do)의 안내를 원본으로 합니다 | 공식 안내 원문을 `assets/licenses/seoul-namsan.txt`에 두고 등록(위 2번), README 크레딧. 원문을 구하기 전에는 출처 URL을 적은 고지문으로 두고 "원문 필요"로 표시합니다 — 라이선스 문구를 지어내지 않습니다 |
+| **GowunDodum 폰트** (고운돋움, SIL OFL 1.1) | 번들 배포 가능. 저작권 표시와 OFL 전문 유지, 글꼴 파일 단독 판매 금지, 수정본을 배포할 때는 Reserved Font Name을 쓰지 않아야 함(이 글꼴의 `OFL.txt` 머리말에는 Reserved Font Name 지정이 없음) | OFL 전문(저장소 `fonts/OFL-GowunDodum.txt`)을 `assets/licenses/gowun-dodum.txt`에 두고 등록(위 2번), README 크레딧 |
 | **LGPL 라이브러리** (예: libserialport) | 사용자가 라이브러리를 교체할 수 있어야 함 → **동적 링크** 유지 | 정적 링크 금지. README와 오픈소스 라이선스 화면에 명시 |
 | **GPL** | 앱 전체에 GPL 적용 | 사용하지 않습니다 |
 
