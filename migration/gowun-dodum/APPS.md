@@ -24,15 +24,15 @@
 | --- | --- | --- | --- | --- |
 | `snapdock-flutter` | 루트 | blocked: 작업 중인 변경 있음(브랜치 `feat/video-player`, 미커밋 19개) | | `phosphor_duotone.ttf` 는 그대로 |
 | `dove-zip-flutter` | 루트 | blocked: main 이 아닌 `fix/windows-test-failures` 브랜치 | 이 클론에서는 없음 | |
-| `daylight-terminal-flutter` | 루트 | 푸시됨 (`chore/gowun-dodum`, `d0b89bc`, `staging` 기준) | | `agave_nerd_font_mono_*`, `phosphor_duotone` 는 그대로, 라이선스 별도 확인. 기존 analyze 5건 |
-| `daylight-broom-flutter` | 루트 | 푸시됨 (`c0ab101`) | | |
-| `daylight-taskbench` | 루트 | 푸시됨 (`c510310`) | | 위 "완료"의 Mac 브랜치(`6ef7af1`)와는 별개 커밋이라 어느 쪽을 쓸지 정해야 함. 기존 테스트 실패 50개(Windows 임시 폴더 삭제 오류) |
-| `allwinner-flashing-tool-macos` | `gui/` | 푸시됨 (`d6e21d9`) | 이 클론에서는 없음 | Windows 빌드만 검증(macOS 빌드 검증 없음) |
+| `daylight-terminal-flutter` | 루트 | 병합됨 ([#88](https://github.com/jejezz/daylight-terminal-flutter/pull/88), `d0b89bc`) — `staging` 에 병합했고 `main` 에는 `staging` 릴리스 때 반영됨 | | `agave_nerd_font_mono_*`, `phosphor_duotone` 는 그대로, 라이선스 별도 확인. 기존 analyze 5건 |
+| `daylight-broom-flutter` | 루트 | 병합됨 ([#44](https://github.com/jejezz/daylight-broom-flutter/pull/44), `c0ab101`) | | |
+| `daylight-taskbench` | 루트 | 병합됨 ([#29](https://github.com/jejezz/daylight-taskbench/pull/29), `c510310`) | | 위 "완료"의 Mac 브랜치(`6ef7af1`)는 원격에 없고 이 병합과 별개 커밋이라, Mac 에서 병합 결과를 받아 그 브랜치를 정리해야 함. 기존 테스트 실패 50개(Windows 임시 폴더 삭제 오류) |
+| `allwinner-flashing-tool-macos` | `gui/` | 병합됨 ([#37](https://github.com/jejezz/allwinner-flashing-tool-macos/pull/37), `d6e21d9`) | 이 클론에서는 없음 | Windows 빌드만 검증(macOS 빌드 검증 없음) |
 | `notes2hub-flutter` | 루트 | blocked: 작업 중인 변경 있음(미커밋 1개) | 있음(w300 1곳) | |
-| `lab-daemon-flutter` | 루트 | 푸시됨 (`03a8688`) | | 기존 테스트 실패 1개(`netcheck_test`, 실제 네트워크 점검) |
-| `daylight-pdf-flutter` | 루트 | 푸시됨 (`ae401f7`) | | SVG→PDF 대체 글꼴의 bold 칸에 Regular 를 넣어 SVG 의 굵은 글씨가 PDF 에서 보통 굵기로 나옴. 기존 테스트 실패 9개 |
+| `lab-daemon-flutter` | 루트 | 병합됨 ([#4](https://github.com/jejezz/lab-daemon-flutter/pull/4), `03a8688`) | | 기존 테스트 실패 1개(`netcheck_test`, 실제 네트워크 점검) |
+| `daylight-pdf-flutter` | 루트 | 병합됨 ([#33](https://github.com/jejezz/daylight-pdf-flutter/pull/33), `ae401f7`) | | SVG→PDF 대체 글꼴의 bold 칸에 Regular 를 넣어 SVG 의 굵은 글씨가 PDF 에서 보통 굵기로 나옴. 기존 테스트 실패 9개 |
 | `code-profiler-flutter` | `app/` | blocked: 작업 중인 변경 있음(미커밋 3개) | | |
-| `bank-service-killer` | 루트 | 푸시됨 (`6b3fa23`) | | 기존 analyze 11건 |
+| `bank-service-killer` | 루트 | 병합됨 ([#16](https://github.com/jejezz/bank-service-killer/pull/16), `6b3fa23`) | | 기존 analyze 11건 |
 | `portside-flutter` | 루트 | todo | | `clipartkorea_*` 글꼴: 라이선스 확인 필요 |
 | `news-feeder` | 루트 | todo | | `clipartkorea_*` 글꼴: 라이선스 확인 필요 |
 
@@ -40,9 +40,9 @@
 
 | 저장소 | 글꼴 폴더 | 상태 | 비고 |
 | --- | --- | --- | --- |
-| `daylight-compare-avalonia` | `src/DaylightCompare.App/Assets/Fonts/` | 푸시됨 (`7ebf1bd`) | 라이선스 `Assets/gowun-dodum.txt`. 기존 App 테스트 실패 2개 그대로(새 실패 없음). 굵은 글씨 합성·세로 위치 확인 필요 |
-| `daylight-commander-avalonia` | `src/DaylightCommander.App/Assets/Fonts/` | 푸시됨 (`0588430`) | 라이선스 `Assets/gowun-dodum.txt`. 테스트 전부 통과. 굵은 글씨 합성·세로 위치 확인 필요 |
-| `jacksbean-avalonia` | `src/JackBean.App/Assets/Fonts/` | 푸시됨 (`0fa19ae`) | 라이선스 `Assets/Licenses/gowun-dodum.txt`. 테스트 전부 통과. 굵은 글씨 합성·세로 위치 확인 필요 |
+| `daylight-compare-avalonia` | `src/DaylightCompare.App/Assets/Fonts/` | 병합됨 ([#37](https://github.com/jejezz/daylight-compare-avalonia/pull/37), `7ebf1bd`) | 라이선스 `Assets/gowun-dodum.txt`. 기존 App 테스트 실패 2개 그대로(새 실패 없음). 굵은 글씨 합성·세로 위치 확인 필요 |
+| `daylight-commander-avalonia` | `src/DaylightCommander.App/Assets/Fonts/` | 병합됨 ([#36](https://github.com/jejezz/daylight-commander-avalonia/pull/36), `0588430`) | 라이선스 `Assets/gowun-dodum.txt`. 테스트 전부 통과. 굵은 글씨 합성·세로 위치 확인 필요 |
+| `jacksbean-avalonia` | `src/JackBean.App/Assets/Fonts/` | 병합됨 ([#39](https://github.com/jejezz/jacksbean-avalonia/pull/39), `0fa19ae`) | 라이선스 `Assets/Licenses/gowun-dodum.txt`. 테스트 전부 통과. 굵은 글씨 합성·세로 위치 확인 필요 |
 
 Avalonia 공통: 앱 창을 띄우지 못해 **굵은 글씨(700/800) 합성 여부**와 **글자의 세로 위치**(`UI_UX.md` 는 서울남산체의 hhea 줄 상자에 맞춰 패딩을 정했다)는 확인하지 못했다.
 
@@ -50,7 +50,7 @@ Avalonia 공통: 앱 창을 띄우지 못해 **굵은 글씨(700/800) 합성 여
 
 | 저장소 | 상태 | 굵기 300 | 비고 |
 | --- | --- | --- | --- |
-| (비공개 7개: 로컬에서 확인) | 6개 푸시됨(회사 조직 저장소 1곳 포함), 1개 blocked: 작업 중인 변경 있음(회사 조직 저장소) | 1곳(blocked 인 곳: light 글꼴 파일 + weight 300 선언) | 이름은 이 표에 쓰지 않는다. 이름이 든 목록은 로컬 전용 `LOCAL-APPS.md`(git 제외). 그 가운데 2개는 회사 조직(org) 저장소라 범위 포함 여부를 사용자가 정한다. `gh repo list jejezz --visibility private` 로 더 있는지 확인 |
+| (비공개 7개: 로컬에서 확인) | 6개 병합됨(회사 조직 저장소 1곳 포함), 1개 blocked: 작업 중인 변경 있음(회사 조직 저장소) | 1곳(blocked 인 곳: light 글꼴 파일 + weight 300 선언) | 이름은 이 표에 쓰지 않는다. 이름이 든 목록은 로컬 전용 `LOCAL-APPS.md`(git 제외). 그 가운데 2개는 회사 조직(org) 저장소라 범위 포함 여부를 사용자가 정한다. `gh repo list jejezz --visibility private` 로 더 있는지 확인 |
 
 ## 로컬 조사 결과 (2026-12-02, 읽기 전용)
 
@@ -65,7 +65,7 @@ Avalonia 공통: 앱 창을 띄우지 못해 **굵은 글씨(700/800) 합성 여
 
 ## 진행 결과 (2026-12-02, Windows PC)
 
-"깨끗한 앱"(미커밋 변경 없음, main 브랜치)만 진행했다. Flutter 13곳 + Avalonia 3곳, 모두 `chore/gowun-dodum` 브랜치를 푸시함(PR·병합 없음). 각 저장소는 `origin/main`(터미널·노트북은 `origin/staging`)에서 `chore/gowun-dodum` 브랜치를 새로 만들었고, 이 컴퓨터의 로컬 `main` 이 원격보다 뒤처진 곳이 있어(Avalonia 3곳과 비공개 1곳, 2~7커밋) 원격 기준으로 갈라냈다.
+"깨끗한 앱"(미커밋 변경 없음, main 브랜치)만 진행했다. Flutter 13곳 + Avalonia 3곳, 모두 `chore/gowun-dodum` 브랜치를 푸시한 뒤 PR 로 병합함(`daylight-terminal-flutter` 는 `staging` 에). 각 저장소는 `origin/main`(터미널·노트북은 `origin/staging`)에서 `chore/gowun-dodum` 브랜치를 새로 만들었고, 이 컴퓨터의 로컬 `main` 이 원격보다 뒤처진 곳이 있어(Avalonia 3곳과 비공개 1곳, 2~7커밋) 원격 기준으로 갈라냈다.
 
 - 도구: `tools/replace_font.py`(Flutter) 로 일괄 적용하고, Avalonia 는 직접 고쳤다. 남은 `namsan|남산` 참조는 지난 작업 기록 문서(`ROADMAP.md`, `UI_UX.md`)뿐.
 - 검증: 변경 전후로 `flutter analyze`·`flutter test`(Avalonia 는 `dotnet build`·`test`)를 비교했다. **새로 생긴 실패는 없다.** 병렬 실행의 부하 때문에 한 번 실패했다 통과한 테스트(`huge_text_view_test`)와, 변경 전 main 에서도 똑같이 실패하는 테스트(`taskbench` 의 실제 git 테스트, `pdf`, `lab-daemon`, 비공개 1곳)는 "기존 실패"로 분류했다.
