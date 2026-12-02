@@ -98,10 +98,6 @@ abstract final class AppSpacing {
 abstract final class AppFonts {
   static const family = 'GowunDodum';
 
-  /// 고운돋움은 같은 px에서 서울남산체보다 작게 그려져(영문 x-height -12%, 한글 높이 -4.5%)
-  /// 글자 크기에 곱해 보정한다 (fonts.md §5). 앱마다 따로 바꾸지 않는다.
-  static const scale = 1.05;
-
   /// GowunDodum에 없는 글자(한자 등)를 OS 한글 글꼴로 넘긴다 (fonts.md §2).
   static const fallback = ['Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans CJK KR', 'Noto Sans KR'];
 
@@ -228,10 +224,8 @@ abstract final class AppTheme {
       {required Color background, required Color textLow, required bool dense}) {
     final hi = scheme.onSurface;
     final mid = scheme.onSurfaceVariant;
-    // 글자 크기는 모두 s()를 거친다 (AppFonts.scale).
-    double s(double v) => v * AppFonts.scale;
-    final body = s(dense ? 13.0 : 15.0);
-    final small = s(dense ? 11.5 : 13.0);
+    final body = dense ? 13.0 : 15.0;
+    final small = dense ? 11.5 : 13.0;
     const buttonShape = RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(AppRadius.button)));
     final buttonSize = Size(0, dense ? 36 : 44);
     final buttonText = TextStyle(fontFamily: AppFonts.family, fontSize: body, fontWeight: FontWeight.w700);
@@ -245,16 +239,16 @@ abstract final class AppTheme {
       canvasColor: background,
       splashFactory: InkSparkle.splashFactory,
       textTheme: TextTheme(
-        headlineMedium: TextStyle(fontSize: s(dense ? 20 : 34), fontWeight: FontWeight.w800, color: hi),
-        titleLarge: TextStyle(fontSize: s(dense ? 16 : 20), fontWeight: FontWeight.w700, color: hi),
-        titleMedium: TextStyle(fontSize: s(dense ? 14 : 17), fontWeight: FontWeight.w700, color: hi),
+        headlineMedium: TextStyle(fontSize: dense ? 20 : 34, fontWeight: FontWeight.w800, color: hi),
+        titleLarge: TextStyle(fontSize: dense ? 16 : 20, fontWeight: FontWeight.w700, color: hi),
+        titleMedium: TextStyle(fontSize: dense ? 14 : 17, fontWeight: FontWeight.w700, color: hi),
         titleSmall: TextStyle(fontSize: body, fontWeight: FontWeight.w700, color: hi),
-        bodyLarge: TextStyle(fontSize: body + s(1), color: hi),
+        bodyLarge: TextStyle(fontSize: body + 1, color: hi),
         bodyMedium: TextStyle(fontSize: body, color: hi),
         bodySmall: TextStyle(fontSize: small, color: mid),
         labelLarge: TextStyle(fontSize: body, fontWeight: FontWeight.w700, color: hi),
         labelMedium: TextStyle(fontSize: small, fontWeight: FontWeight.w500, color: mid),
-        labelSmall: TextStyle(fontSize: small - s(0.5), color: textLow),
+        labelSmall: TextStyle(fontSize: small - 0.5, color: textLow),
       ),
       appBarTheme: AppBarTheme(
         backgroundColor: Colors.transparent,
@@ -264,7 +258,7 @@ abstract final class AppTheme {
         // 앱 바 높이는 앱마다 따로 정하지 않고 여기서만 정한다 (ui-ux.md §4).
         toolbarHeight: dense ? 44 : kToolbarHeight,
         foregroundColor: hi,
-        titleTextStyle: TextStyle(fontFamily: AppFonts.family, fontSize: s(dense ? 16 : 20), fontWeight: FontWeight.w700, color: hi),
+        titleTextStyle: TextStyle(fontFamily: AppFonts.family, fontSize: dense ? 16 : 20, fontWeight: FontWeight.w700, color: hi),
       ),
       cardTheme: CardThemeData(
         color: scheme.surface,
