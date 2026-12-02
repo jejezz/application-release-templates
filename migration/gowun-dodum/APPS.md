@@ -86,6 +86,52 @@ Avalonia 공통: 앱 창을 띄우지 못해 **굵은 글씨(700/800) 합성 여
 - 대상이 아닌 곳: 곧 삭제할 옛 저장소 1곳, 보관(archived) 저장소 1곳, `application-release-templates`(이미 처리).
 - `daylight-terminal-flutter` 는 `staging` 에만 병합돼 기본 브랜치(`main`)에는 아직 서울남산체가 남아 있다(`staging` 릴리스 때 반영).
 
+## 릴리스 결과 (2026-12-02)
+
+글꼴 교체를 반영한 새 설치 파일을 앱마다 버전을 올리고 태그를 달아 릴리스했다(`scripts/bump-version.sh`, Avalonia 는 `Directory.Build.props` 의 `AppVersion`·`AppBuild`). 버전 올리기 PR 을 병합한 뒤 `main` 에 `vX.Y.Z` 태그를 달았고, 릴리스 워크플로가 모두 성공해 GitHub Release 에 설치 파일과 `SHA256SUMS.txt` 가 올라왔다. 이 컴퓨터에서 앱 창을 띄워 보지는 못했다.
+
+### 공개 저장소 (14곳)
+
+| 저장소 | 릴리스 | 버전 폭 |
+| --- | --- | --- |
+| `daylight-broom-flutter` | [v0.8.1](https://github.com/jejezz/daylight-broom-flutter/releases/tag/v0.8.1) | 패치 |
+| `daylight-terminal-flutter` | [v1.6.1](https://github.com/jejezz/daylight-terminal-flutter/releases/tag/v1.6.1) | 패치 |
+| `bank-service-killer` | [v0.4.1](https://github.com/jejezz/bank-service-killer/releases/tag/v0.4.1) | 패치 |
+| `daylight-taskbench` | [v0.7.1](https://github.com/jejezz/daylight-taskbench/releases/tag/v0.7.1) | 패치 |
+| `lab-daemon-flutter` | [v0.3.1](https://github.com/jejezz/lab-daemon-flutter/releases/tag/v0.3.1) | 패치 |
+| `dove-zip-flutter` | [v0.10.1](https://github.com/jejezz/dove-zip-flutter/releases/tag/v0.10.1) | 패치 |
+| `portside-flutter` | [v0.4.1](https://github.com/jejezz/portside-flutter/releases/tag/v0.4.1) | 패치 |
+| `daylight-pdf-flutter` | [v0.6.0](https://github.com/jejezz/daylight-pdf-flutter/releases/tag/v0.6.0) | 마이너 |
+| `allwinner-flashing-tool-macos` | [v1.7.0](https://github.com/jejezz/allwinner-flashing-tool-macos/releases/tag/v1.7.0) | 마이너 |
+| `notes2hub-flutter` | [v0.5.0](https://github.com/jejezz/notes2hub-flutter/releases/tag/v0.5.0) | 마이너 |
+| `snapdock-flutter` | [v0.9.0](https://github.com/jejezz/snapdock-flutter/releases/tag/v0.9.0) | 마이너 |
+| `daylight-commander-avalonia` | [v1.5.2](https://github.com/jejezz/daylight-commander-avalonia/releases/tag/v1.5.2) | 패치 |
+| `daylight-compare-avalonia` | [v0.4.0](https://github.com/jejezz/daylight-compare-avalonia/releases/tag/v0.4.0) | 마이너 |
+| `jacksbean-avalonia` | [v0.2.0](https://github.com/jejezz/jacksbean-avalonia/releases/tag/v0.2.0) | 마이너 |
+
+- 버전 폭은 마지막 태그 이후 `feat` 커밋이 있으면 마이너, 글꼴 수정뿐이면 패치로 정했다. 글꼴 외의 새 기능·수정(`snapdock` 의 편집기, `daylight-pdf-flutter` 의 HWP→PDF 변환, 업데이트 알림 개선 등)도 같은 릴리스에 함께 들어갔다.
+- Avalonia 3곳의 릴리스 파일이 이전보다 하나 적은 4개인 것은 의도다(마지막 태그 이후 커밋에서 Windows 휴대용 zip 을 릴리스에서 뺐다).
+- `daylight-terminal-flutter` 는 `staging` 이 아니라 `main` 에서 릴리스했다(`staging` 을 `main` 에 병합 완료).
+
+### 비공개 저장소
+
+- Flutter 앱 4곳(회사 조직 저장소 1곳 포함)을 같은 방식으로 릴리스했다. 이름은 이 표에 쓰지 않는다.
+- 릴리스하지 않은 곳: 사용자가 따로 릴리스하는 1곳, 아직 개발 중인 첫 릴리스 전 앱 1곳, 모바일 전용(안드로이드·iOS)이라 이번 범위(데스크톱) 밖인 3곳.
+
+### 릴리스하지 않은 공개 저장소
+
+| 저장소 | 사유 |
+| --- | --- |
+| `code-profiler-flutter` | 아직 개발 중인 단계(첫 릴리스 전). 태그·릴리스가 없어 서울남산체 설치 파일이 배포된 적 없음. 글꼴 교체는 `main` 에 들어 있어 첫 릴리스 때 반영됨 |
+| `news-feeder` | 개발 중단. 릴리스 워크플로·태그도 없음 |
+
+### 릴리스 방식 메모 (이후 앱에 같은 일을 할 때)
+
+- 임시 복제본에서 작업하면 사용자의 작업 폴더(미커밋 변경, 뒤처진 브랜치)를 건드리지 않는다.
+- 태그 전에 기본 브랜치에 서울남산체 파일이 0개인지 확인했다.
+- Windows 에서 `tools/audit_app.py` 는 `python3` 명령이 파이썬이 아니라서 중간에 멈춘다. 임시 복사본에서 `python3` 를 현재 파이썬으로 바꿔 돌렸다.
+- GitHub 가 일시적으로 502 를 내는 경우가 있어 PR 생성은 재시도하는 편이 낫다.
+
 ## 라이선스 확인이 필요한 다른 글꼴 (건드리지 않고 사용자에게 알림)
 
 - `clipartkorea_*.ttf` (공개 앱 2곳), `payback.ttf`, `tway_air.ttf`(비공개 앱) — 재배포 조건 미확인
@@ -93,5 +139,5 @@ Avalonia 공통: 앱 창을 띄우지 못해 **굵은 글씨(700/800) 합성 여
 
 ## 작업 후 남는 일 (사용자 몫)
 
-- 버전을 올려 새 설치 파일을 릴리스해야 이후 배포본에서 서울남산체가 빠진다(이미 나간 설치 파일 안의 글꼴은 못 지움).
+- ~~버전을 올려 새 설치 파일을 릴리스해야 이후 배포본에서 서울남산체가 빠진다~~ → 정해진 범위는 위 "릴리스 결과"대로 릴리스했다. 이미 나간 설치 파일 안의 글꼴은 못 지운다.
 - git 기록에 남은 옛 글꼴 파일은 그대로 둔다(결정됨).
