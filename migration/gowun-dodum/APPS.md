@@ -22,16 +22,16 @@
 
 | 저장소 | 폴더 | 상태 | 굵기 300 | 비고 |
 | --- | --- | --- | --- | --- |
-| `snapdock-flutter` | 루트 | blocked: 작업 중인 변경 있음(브랜치 `feat/video-player`, 미커밋 19개) | | `phosphor_duotone.ttf` 는 그대로 |
-| `dove-zip-flutter` | 루트 | blocked: main 이 아닌 `fix/windows-test-failures` 브랜치 | 이 클론에서는 없음 | |
+| `snapdock-flutter` | 루트 | 병합됨 ([#49](https://github.com/jejezz/snapdock-flutter/pull/49), `30cae55`) | | `phosphor_duotone.ttf` 는 그대로 |
+| `dove-zip-flutter` | 루트 | 병합됨 ([#71](https://github.com/jejezz/dove-zip-flutter/pull/71), `1119cf8`) | 이 클론에서는 없음 | |
 | `daylight-terminal-flutter` | 루트 | 병합됨 ([#88](https://github.com/jejezz/daylight-terminal-flutter/pull/88), `d0b89bc`) — `staging` 에 병합했고 `main` 에는 `staging` 릴리스 때 반영됨 | | `agave_nerd_font_mono_*`, `phosphor_duotone` 는 그대로, 라이선스 별도 확인. 기존 analyze 5건 |
 | `daylight-broom-flutter` | 루트 | 병합됨 ([#44](https://github.com/jejezz/daylight-broom-flutter/pull/44), `c0ab101`) | | |
 | `daylight-taskbench` | 루트 | 병합됨 ([#29](https://github.com/jejezz/daylight-taskbench/pull/29), `c510310`) | | 위 "완료"의 Mac 브랜치(`6ef7af1`)는 원격에 없고 이 병합과 별개 커밋이라, Mac 에서 병합 결과를 받아 그 브랜치를 정리해야 함. 기존 테스트 실패 50개(Windows 임시 폴더 삭제 오류) |
 | `allwinner-flashing-tool-macos` | `gui/` | 병합됨 ([#37](https://github.com/jejezz/allwinner-flashing-tool-macos/pull/37), `d6e21d9`) | 이 클론에서는 없음 | Windows 빌드만 검증(macOS 빌드 검증 없음) |
-| `notes2hub-flutter` | 루트 | blocked: 작업 중인 변경 있음(미커밋 1개) | 있음(w300 1곳) | |
+| `notes2hub-flutter` | 루트 | 병합됨 ([#58](https://github.com/jejezz/notes2hub-flutter/pull/58), `596ca1e`) | 있음(w300 1곳) | 알람 시간 선택기의 숫자 세로 보정(`_digitDrop`)을 0.158em → 0 으로 바꿈(고운돋움은 숫자 중심 차이 0.016em). 화면 확인 필요 |
 | `lab-daemon-flutter` | 루트 | 병합됨 ([#4](https://github.com/jejezz/lab-daemon-flutter/pull/4), `03a8688`) | | 기존 테스트 실패 1개(`netcheck_test`, 실제 네트워크 점검) |
 | `daylight-pdf-flutter` | 루트 | 병합됨 ([#33](https://github.com/jejezz/daylight-pdf-flutter/pull/33), `ae401f7`) | | SVG→PDF 대체 글꼴의 bold 칸에 Regular 를 넣어 SVG 의 굵은 글씨가 PDF 에서 보통 굵기로 나옴. 기존 테스트 실패 9개 |
-| `code-profiler-flutter` | `app/` | blocked: 작업 중인 변경 있음(미커밋 3개) | | |
+| `code-profiler-flutter` | `app/` | 병합됨 ([#3](https://github.com/jejezz/code-profiler-flutter/pull/3), `99bf10b`) | | 지난 작업 기록 문서의 글꼴 언급은 그대로 둠 |
 | `bank-service-killer` | 루트 | 병합됨 ([#16](https://github.com/jejezz/bank-service-killer/pull/16), `6b3fa23`) | | 기존 analyze 11건 |
 | `portside-flutter` | 루트 | todo | | `clipartkorea_*` 글꼴: 라이선스 확인 필요 |
 | `news-feeder` | 루트 | todo | | `clipartkorea_*` 글꼴: 라이선스 확인 필요 |
@@ -50,7 +50,7 @@ Avalonia 공통: 앱 창을 띄우지 못해 **굵은 글씨(700/800) 합성 여
 
 | 저장소 | 상태 | 굵기 300 | 비고 |
 | --- | --- | --- | --- |
-| (비공개 7개: 로컬에서 확인) | 6개 병합됨(회사 조직 저장소 1곳 포함), 1개 blocked: 작업 중인 변경 있음(회사 조직 저장소) | 1곳(blocked 인 곳: light 글꼴 파일 + weight 300 선언) | 이름은 이 표에 쓰지 않는다. 이름이 든 목록은 로컬 전용 `LOCAL-APPS.md`(git 제외). 그 가운데 2개는 회사 조직(org) 저장소라 범위 포함 여부를 사용자가 정한다. `gh repo list jejezz --visibility private` 로 더 있는지 확인 |
+| (비공개 7개: 로컬에서 확인) | 7개 모두 병합됨(회사 조직 저장소 2곳 포함) | 1곳(light 글꼴 파일 + weight 300 선언, 병합하며 지움) | 이름은 이 표에 쓰지 않는다. 이름이 든 목록은 로컬 전용 `LOCAL-APPS.md`(git 제외). 그 가운데 2개는 회사 조직(org) 저장소라 범위 포함 여부를 사용자가 정한다. `gh repo list jejezz --visibility private` 로 더 있는지 확인 |
 
 ## 로컬 조사 결과 (2026-12-02, 읽기 전용)
 
@@ -73,6 +73,10 @@ Avalonia 공통: 앱 창을 띄우지 못해 **굵은 글씨(700/800) 합성 여
 - `tools/audit_app.py` 는 이 Windows PC 에서 중간에 오류로 멈춰서(`git` 출력 인코딩, README 검사 단계) 돌리지 못했다. 글꼴 항목은 pubspec 과 번들 파일을 직접 확인했다. 이번 변경과는 무관한 기존 문제.
 - **굵기 300 앱**: 이번에 처리한 곳 중에는 없음(시계 설정의 w300 1곳은 monospace 글꼴용).
 - 로컬 빌드 폴더(`build/`, git 제외)에는 예전 서울남산체 파일이 남은 곳이 많다. Release 산출물에서는 지웠지만 Debug 빌드와 테스트 캐시에 남아 있으니, 로컬에서 설치 파일을 만들기 전에 `flutter clean` 을 권한다.
+
+### 작업 중인 변경이 있던 5곳 (이후 처리)
+
+미커밋 변경이 있거나 main 이 아닌 브랜치에 있던 5곳은 사용자의 작업 폴더를 건드리지 않고, 별도 작업 폴더(`git worktree`)에서 `origin/main` 기준으로 같은 절차를 적용해 병합했다. 사용자가 수정 중이던 파일과 겹치는 파일(기록 문서 1개)은 바꾸지 않았다. 변경 전후 `analyze`·`test` 에서 새 실패는 없고(`snapdock` 의 임시 폴더 잠김 테스트는 가끔 실패하는 환경 문제), Windows 빌드는 4곳 성공(나머지 1곳은 모바일 전용). 이 앱들의 원래 폴더는 아직 `origin/main` 보다 뒤처져 있으니 사용자가 `git pull` 로 받으면 된다.
 
 ## 라이선스 확인이 필요한 다른 글꼴 (건드리지 않고 사용자에게 알림)
 
