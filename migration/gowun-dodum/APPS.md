@@ -16,7 +16,7 @@
 
 | 저장소 | 상태 | 비고 |
 | --- | --- | --- |
-| (비공개 2개) | todo | `gh repo list` 와 `git ls-files` 로 찾는다. woff2 교체, 서버 배포는 하지 않음 |
+| (비공개 2개) | 병합됨 | woff2 를 고운돋움 서브셋(약 182KB)으로 교체하고 CSS 의 `@font-face` 를 400 하나로 줄임. 서버 배포는 하지 않음(서버는 `git pull`). 소개 문구(제품의 배포 정책 설명)는 그대로 둠. **한 곳의 `docs/downloads` PDF 2개에는 서울남산체 서브셋이 내장되어 있어 Mac 에서 `guide.py` 로 다시 만들어야 함** |
 
 ## 2순위: 공개 Flutter 앱
 
@@ -33,8 +33,8 @@
 | `daylight-pdf-flutter` | 루트 | 병합됨 ([#33](https://github.com/jejezz/daylight-pdf-flutter/pull/33), `ae401f7`) | | SVG→PDF 대체 글꼴의 bold 칸에 Regular 를 넣어 SVG 의 굵은 글씨가 PDF 에서 보통 굵기로 나옴. 기존 테스트 실패 9개 |
 | `code-profiler-flutter` | `app/` | 병합됨 ([#3](https://github.com/jejezz/code-profiler-flutter/pull/3), `99bf10b`) | | 지난 작업 기록 문서의 글꼴 언급은 그대로 둠 |
 | `bank-service-killer` | 루트 | 병합됨 ([#16](https://github.com/jejezz/bank-service-killer/pull/16), `6b3fa23`) | | 기존 analyze 11건 |
-| `portside-flutter` | 루트 | todo | | `clipartkorea_*` 글꼴: 라이선스 확인 필요 |
-| `news-feeder` | 루트 | todo | | `clipartkorea_*` 글꼴: 라이선스 확인 필요 |
+| `portside-flutter` | 루트 | 병합됨 ([#28](https://github.com/jejezz/portside-flutter/pull/28), `09ed98d`) | **있음(텍스트 테마 전체 w300)** | 가는 글씨가 보통 굵기로 보여 앱의 가벼운 인상이 달라짐(`DESIGN.md` Phase 16 에 기록). 저장소에는 `clipartkorea_*` 파일이 없음 |
+| `news-feeder` | 루트 | 병합됨 ([#8](https://github.com/jejezz/news-feeder/pull/8), `77120cb`) | 이 클론에서는 없음 | 기본 브랜치 `master`. 라이선스 파일이 원래 없어 새로 넣고 pubspec assets 에 등록 |
 
 ## 3순위: 공개 Avalonia 앱
 
@@ -77,6 +77,14 @@ Avalonia 공통: 앱 창을 띄우지 못해 **굵은 글씨(700/800) 합성 여
 ### 작업 중인 변경이 있던 5곳 (이후 처리)
 
 미커밋 변경이 있거나 main 이 아닌 브랜치에 있던 5곳은 사용자의 작업 폴더를 건드리지 않고, 별도 작업 폴더(`git worktree`)에서 `origin/main` 기준으로 같은 절차를 적용해 병합했다. 사용자가 수정 중이던 파일과 겹치는 파일(기록 문서 1개)은 바꾸지 않았다. 변경 전후 `analyze`·`test` 에서 새 실패는 없고(`snapdock` 의 임시 폴더 잠김 테스트는 가끔 실패하는 환경 문제), Windows 빌드는 4곳 성공(나머지 1곳은 모바일 전용). 이 앱들의 원래 폴더는 아직 `origin/main` 보다 뒤처져 있으니 사용자가 `git pull` 로 받으면 된다.
+
+### 이 컴퓨터 폴더에 없던 저장소 (이후 처리)
+
+`gh` 로 저장소 파일 목록(git tree)을 훑어 서울남산체 파일이 있는 곳을 찾았다. `portside-flutter`, `news-feeder`, 웹 사이트 형태 비공개 2곳은 위 표대로 병합했다.
+
+- **범위 결정이 필요한 비공개 Flutter 저장소 3곳**: 서울남산체 파일이 있으나 이 표에 없던 곳이다. 한 곳은 `taskbench` 의 원본으로 "원본 앱은 수정하지 않는다"는 저장소 규칙이 있다. 사용자가 범위를 정한 뒤 같은 절차로 처리한다.
+- 대상이 아닌 곳: 곧 삭제할 옛 저장소 1곳, 보관(archived) 저장소 1곳, `application-release-templates`(이미 처리).
+- `daylight-terminal-flutter` 는 `staging` 에만 병합돼 기본 브랜치(`main`)에는 아직 서울남산체가 남아 있다(`staging` 릴리스 때 반영).
 
 ## 라이선스 확인이 필요한 다른 글꼴 (건드리지 않고 사용자에게 알림)
 
