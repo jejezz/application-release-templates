@@ -14,7 +14,7 @@
 
 1. 작업 폴더: 앱 저장소들이 모여 있는 폴더(이 저장소의 부모, 보통 `~/FlutterProject`)에서 한다. 없는 저장소는 `gh repo clone jejezz/<이름>` 으로 받는다.
 2. **운영체제 확인**(`$env:OS`, `uname`)과 도구 확인: `git`, `gh auth status`, 파이썬(Windows 는 `python` 또는 `py -3`, 그 밖에는 `python3`, 3.9+), `flutter --version`, `dotnet --version`(Avalonia 용). 없는 도구는 "그 종류의 앱은 검증 없이 편집만 함"으로 표시하고 계속한다. 도구를 설치하는 일은 사용자에게 먼저 묻는다.
-3. 이 저장소의 `fonts/GowunDodum-Regular.ttf` 와 `fonts/OFL-GowunDodum.txt` 가 **복사 원본**이다. 파일이 이 저장소에 있는지 확인하고, TrueType 인지는 첫 4바이트(`00 01 00 00`)로 확인한다(Windows 에는 `file` 명령이 없다).
+3. 이 저장소의 `fonts/GowunDodum-Regular.ttf`(KS X 1001 **서브셋** 약 1.3MB, `fonts/README.md` 참고) 와 `fonts/OFL-GowunDodum.txt` 가 **복사 원본**이다. 서브셋에 없는 음절은 앱의 폴백 글꼴로 표시된다. 파일이 이 저장소에 있는지 확인하고, TrueType 인지는 첫 4바이트(`00 01 00 00`)로 확인한다(Windows 에는 `file` 명령이 없다).
 
 ### 1-1. Windows 에서 지킬 것 (이 작업을 돌리는 컴퓨터는 Windows 다)
 
@@ -67,7 +67,7 @@
 
 **A. 웹 사이트 형태 저장소(CSS `@font-face` 와 `.woff2`/`.ttf`)** — 방문자 브라우저로 글꼴 파일을 내려 주므로 **가장 직접적인 배포다. 가장 먼저 한다.** 비공개 저장소도 포함한다.
 - 찾는 법: `gh repo list jejezz --limit 100 --json name,visibility` 로 목록을 만들고, 각 저장소를 얕게 복제(`git clone --depth 1`)해 `git ls-files | grep -iE "seoul.?namsan"` 에 걸리는 것을 모은다.
-- 고운돋움은 `.woff2` 로 변환해 쓴다: `fontTools`(`pip install fonttools brotli` 는 사용자 승인 후)로 `TTFont(..).flavor = 'woff2'` 저장. 용량이 크면(원본 7.2MB) 한글 완성형+라틴+숫자+기호로 서브셋(`pyftsubset`)한 파일도 고려하되, **서브셋은 OFL 상 수정본**이므로 이름을 바꾸지 않아도 되는지(이 글꼴의 OFL 머리말에 Reserved Font Name 없음을 직접 확인) 확인하고 라이선스 파일을 그대로 함께 둔다. 어느 쪽이든 판단 근거를 표에 적는다.
+- 고운돋움은 `.woff2` 로 변환해 쓴다: `fontTools`(`pip install fonttools brotli` 는 사용자 승인 후)로 `TTFont(..).flavor = 'woff2'` 저장. 이 저장소의 `fonts/GowunDodum-Regular.ttf` 는 **이미 KS X 1001 서브셋(약 1.3MB, 원본 7.2MB)** 이므로 그대로 woff2 로 변환해 쓴다(서브셋과 이름 유지의 근거는 `fonts/README.md`). 방문자가 임의의 한글을 입력하는 사이트처럼 완성형 2,350자 밖의 음절이 필요하면 `tools/build_font_subset.py` 로 전체 한글 버전(약 7MB)을 만들어 쓴다. 어느 쪽이든 라이선스 파일을 그대로 함께 두고, 판단 근거를 표에 적는다.
 - CSS 는 400 하나만 선언한다(700/800 선언을 지운다. 같은 파일을 700 으로 선언하면 합성이 꺼져 굵은 글씨가 나오지 않는다).
 - 서버에 올라가는 배포(컨테이너 이미지, nginx 이미지 등)는 **이 작업에서 배포하지 않는다.** 파일 교체와 커밋까지만 한다.
 
