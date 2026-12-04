@@ -338,6 +338,10 @@ class Audit:
                              'fix the items marked "업그레이드 시 필요" in the same PR', doc)
                 else:
                     self.add('workflow.desktop', a, 'pass', 'release.yml matches the conventions-v1 template')
+                # A manual run started on a tag has ref_type 'tag' too: the release job must also require a push.
+                if "github.ref_type == 'tag'" in rel and "github.event_name == 'push' && github.ref_type == 'tag'" not in rel:
+                    self.add('workflow.manual-run', a, 'warn', 'a manual run started on a tag would try to create the Release',
+                             "release job: if: github.event_name == 'push' && github.ref_type == 'tag' (keep the rest of the condition)", doc)
                 pin = re.search(r'FLUTTER_VERSION:\s*"([^"]+)"', rel)
                 if pin and pin.group(1) != FLUTTER_VERSION:
                     self.add('workflow.flutter-version', a, 'warn',
