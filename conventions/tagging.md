@@ -52,6 +52,8 @@ git push origin v1.4.2
 
 `workflow_dispatch`는 **빌드 검증용**으로만 씁니다. 수동 실행에서는
 아티팩트만 올리고 GitHub Release는 만들지 않습니다.
+태그를 골라 수동 실행해도 `github.ref_type`은 `'tag'`이므로, 릴리스 잡은
+`github.event_name == 'push' && github.ref_type == 'tag'`로 태그 푸시일 때만 돌립니다.
 
 ### 4. 커밋 메시지
 
