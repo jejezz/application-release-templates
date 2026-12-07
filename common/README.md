@@ -11,7 +11,7 @@
 | [`lib/window/focus_tint.dart`](lib/window/focus_tint.dart) | `lib/window/focus_tint.dart` | 창 포커스에 따라 앱 바가 물드는 효과 — [ui-ux.md](../conventions/ui-ux.md) §4 |
 | [`lib/window/window_placement.dart`](lib/window/window_placement.dart) | `lib/window/window_placement.dart` | 시작할 때 창 위치(듀얼 모니터·배율이 다른 Windows) — [window-placement.md](../conventions/window-placement.md) |
 | [`lib/about/app_menu_bar.dart`](lib/about/app_menu_bar.dart) | `lib/about/app_menu_bar.dart` | macOS 앱 메뉴 About — [about-dialog.md](../conventions/about-dialog.md) §1 |
-| [`test/`](test/) | `test/` (`<package>`를 바꿈) | 정보 창·설정 테스트 |
+| [`test/`](test/) | `test/` (`<package>`를 바꿈) | 정보 창·설정·테마(색 구성, 상태 표시줄) 테스트 |
 | [`lib/update/`](lib/update/) | `lib/update/` | 업데이트 알림 · 내려받기 · 설치 안내 — 아래 '업데이트' 절, `../updater/` 패키지 |
 | [`lib/app_identity.dart`](lib/app_identity.dart) | `lib/app_identity.dart` | [identity.md](../conventions/identity.md) |
 | [`lib/about/about_dialog.dart`](lib/about/about_dialog.dart) | `lib/about/about_dialog.dart` | [about-dialog.md](../conventions/about-dialog.md) |
@@ -51,8 +51,9 @@
 4. **pubspec.yaml**
    ```bash
    flutter pub add package_info_plus url_launcher shared_preferences intl:any 'flutter_localizations:{"sdk":"flutter"}'
-   flutter pub add window_manager screen_retriever   # 데스크톱 앱
+   flutter pub add 'window_manager:^0.5.1' 'screen_retriever:^0.2.0'   # 데스크톱 앱
    ```
+   두 패키지의 버전 제약은 빼지 않습니다 — 아래 '창 패키지 버전 고정'.
    ```yaml
    flutter:
      generate: true
@@ -86,6 +87,20 @@
    기본 README는 그냥 교체되고, 아직 없는 스크린샷·데모 GIF는 "준비 중"
    이미지로 채워져 첫 릴리스 검사를 통과합니다 (캡처로 바꿀 때까지 경고). 스크린샷과 데모 GIF 만드는
    순서는 [readme-guide.md](../conventions/readme-guide.md)의 "도구" 절에 있습니다.
+
+## 창 패키지 버전 고정
+
+`window_manager`는 `^0.5.1`, `screen_retriever`는 `^0.2.0`으로 둡니다 (2026-12-08 결정).
+
+- `window_manager` 0.6.0은 `nativeapi` 기반으로 전면 재작성되어 `window_manager.dart`가 새 API를 내보냅니다.
+  `windowManager` · `WindowListener` · `WindowOptions`가 없어 `lib/main.dart`와 `lib/window/`가 컴파일되지 않습니다.
+- 0.6.0의 `package:window_manager/legacy.dart`는 옛 API를 남긴 다리지만 전부 `@Deprecated`이고 다음에 없어질 예정입니다.
+  창 이동 · 크기 이벤트도 달라져, `lib/window/window_placement.dart`는 배율이 다른 Windows 듀얼 모니터에서 다시 확인해야 합니다.
+- 0.7.x는 Flutter 3.50 이상이 필요합니다.
+- `screen_retriever` 0.3.0도 같은 재작성이고, `window_manager` 0.5.2는 0.2.x를 요구합니다.
+
+새 API로 옮길 때는 템플릿 코드, 테스트, 이 설치 명령을 함께 바꾸고 실제 Windows 듀얼 모니터에서 확인합니다.
+앱에서 `flutter pub upgrade --major-versions`를 쓸 때는 이 두 패키지가 올라가지 않았는지 확인합니다.
 
 ## 업데이트 (데스크톱 앱)
 
@@ -142,3 +157,12 @@
 `lib/main.dart`)는 빈 앱에 적용해 `flutter analyze` 경고 없음, 테스트 7개
 통과, `flutter build macos` 성공을 확인했습니다. 공통 패키지(`zoomon_ui`)가
 생기면 이 파일들은 패키지로 옮깁니다 ([ui-ux.md](../conventions/ui-ux.md) §2).
+
+모바일 상태 표시줄 아이콘 밝기(`app_theme.dart`의 `systemOverlayStyle`)는 빈 앱(Flutter 3.47.5,
+`window_manager` 0.5.2)에 적용해 `flutter analyze` 경고 없음, `test/` 전체 62개 통과를 확인했습니다
+(2026-12-08). 이미 쓰는 앱은 `lib/theme/app_theme.dart`의 `AppBarTheme`에 `systemOverlayStyle`을 더하고
+`test/status_bar_test.dart`를 복사합니다.
+
+창 패키지 버전 고정은 빈 앱(Flutter 3.47.5)에 위 순서대로 적용해 `window_manager` 0.5.2,
+`screen_retriever` 0.2.2가 설치되고 `flutter analyze` 경고 없음, `test/` 전체 62개 통과를 확인했습니다 (2026-12-08).
+`app_updater`는 아래 '업데이트' 절의 git 의존성(`updater-v0.2.0`) 그대로 넣었습니다.

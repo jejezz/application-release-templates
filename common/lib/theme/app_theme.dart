@@ -7,6 +7,7 @@
 // 색 등)은 이 파일이 아니라 앱 쪽에 라이트·다크 한 쌍으로 둔다.
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 /// 고를 수 있는 색 구성 (settings-screen.md §4). 기본 [saturn]은 이 파일의 고정 팔레트
 /// 그대로이고, [highContrast] 전을 뺀 나머지는 주색(primary)만 바꾼다(다크·라이트 한 쌍).
@@ -258,6 +259,13 @@ abstract final class AppTheme {
         // 앱 바 높이는 앱마다 따로 정하지 않고 여기서만 정한다 (ui-ux.md §4).
         toolbarHeight: dense ? 44 : kToolbarHeight,
         foregroundColor: hi,
+        // 배경이 투명하면 Flutter가 어두운 배경으로 보고 상태 표시줄 아이콘을 흰색으로 그린다.
+        // 테마 밝기에서 직접 정한다 (theming.md §4).
+        systemOverlayStyle: SystemUiOverlayStyle(
+          statusBarColor: Colors.transparent,
+          statusBarBrightness: scheme.brightness, // iOS
+          statusBarIconBrightness: scheme.brightness == Brightness.dark ? Brightness.light : Brightness.dark, // Android
+        ),
         titleTextStyle: TextStyle(fontFamily: AppFonts.family, fontSize: dense ? 16 : 20, fontWeight: FontWeight.w700, color: hi),
       ),
       cardTheme: CardThemeData(
