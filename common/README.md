@@ -11,7 +11,7 @@
 | [`lib/window/focus_tint.dart`](lib/window/focus_tint.dart) | `lib/window/focus_tint.dart` | 창 포커스에 따라 앱 바가 물드는 효과 — [ui-ux.md](../conventions/ui-ux.md) §4 |
 | [`lib/window/window_placement.dart`](lib/window/window_placement.dart) | `lib/window/window_placement.dart` | 시작할 때 창 위치(듀얼 모니터·배율이 다른 Windows) — [window-placement.md](../conventions/window-placement.md) |
 | [`lib/about/app_menu_bar.dart`](lib/about/app_menu_bar.dart) | `lib/about/app_menu_bar.dart` | macOS 앱 메뉴 About — [about-dialog.md](../conventions/about-dialog.md) §1 |
-| [`test/`](test/) | `test/` (`<package>`를 바꿈) | 정보 창·설정 테스트 |
+| [`test/`](test/) | `test/` (`<package>`를 바꿈) | 정보 창·설정·테마(색 구성, 상태 표시줄) 테스트 |
 | [`lib/update/`](lib/update/) | `lib/update/` | 업데이트 알림 · 내려받기 · 설치 안내 — 아래 '업데이트' 절, `../updater/` 패키지 |
 | [`lib/app_identity.dart`](lib/app_identity.dart) | `lib/app_identity.dart` | [identity.md](../conventions/identity.md) |
 | [`lib/about/about_dialog.dart`](lib/about/about_dialog.dart) | `lib/about/about_dialog.dart` | [about-dialog.md](../conventions/about-dialog.md) |
@@ -142,3 +142,8 @@
 `lib/main.dart`)는 빈 앱에 적용해 `flutter analyze` 경고 없음, 테스트 7개
 통과, `flutter build macos` 성공을 확인했습니다. 공통 패키지(`zoomon_ui`)가
 생기면 이 파일들은 패키지로 옮깁니다 ([ui-ux.md](../conventions/ui-ux.md) §2).
+
+모바일 상태 표시줄 아이콘 밝기(`app_theme.dart`의 `systemOverlayStyle`)는 빈 앱(Flutter 3.47.5,
+`window_manager` 0.5.2)에 적용해 `flutter analyze` 경고 없음, `test/` 전체 62개 통과를 확인했습니다
+(2026-12-08). 이미 쓰는 앱은 `lib/theme/app_theme.dart`의 `AppBarTheme`에 `systemOverlayStyle`을 더하고
+`test/status_bar_test.dart`를 복사합니다.
