@@ -101,10 +101,15 @@ class Audit:
         self.platforms = [p for p in ('macos', 'windows', 'linux', 'ios', 'android') if (root / p).is_dir()]
         self.desktop = [p for p in self.platforms if p in ('macos', 'windows', 'linux')]
         self.mobile = [p for p in self.platforms if p in ('ios', 'android')]
-        rel = self.read('.github/workflows/release.yml', repo=True)
-        # Does the app already run the conventions-v1 desktop workflow? Several
-        # checks only break a release under it.
-        self.modern = bool(re.search(r'^\s{2}check:\s*$', rel, re.M)) and 'macos-universal.dmg' in rel
+        # The CI way is release-ci.yml; release.yml is its old name.
+        rel = (self.read('.github/workflows/release-ci.yml', repo=True)
+               or self.read('.github/workflows/release.yml', repo=True))
+        # Does the app already release the conventions-v1 way? Several checks
+        # only break a release under it.
+        self.local = (self.repo / 'scripts/package.sh').is_file()
+        self.modern = self.local or (bool(re.search(r'^\s{2}check:\s*$', rel, re.M)) and 'macos-universal.dmg' in rel)
+        # A desktop workflow that publishes on tag push.
+        self.tag_triggered = bool(re.search(r'^\s+push:\s*\n\s+tags:', rel, re.M))
 
     # -- helpers -----------------------------------------------------------
     def read(self, rel: str, repo: bool = False) -> str:
@@ -317,11 +322,24 @@ class Audit:
         wf = self.repo / '.github/workflows'
         files = {p.name: p.read_text(encoding='utf-8', errors='replace') for p in wf.glob('*.y*ml')} if wf.is_dir() else {}
         if self.desktop:
-            rel = files.get('release.yml', '')
-            if not rel:
-                self.add('workflow.desktop', a, 'fail', '.github/workflows/release.yml missing — a tag builds nothing',
-                         'copy desktop/.github/workflows/release.yml', doc, blocks=True)
+            name = 'release-ci.yml' if 'release-ci.yml' in files else 'release.yml'
+            rel = files.get(name, '')
+            # One way to release: local (package.sh) or CI (tag-triggered workflow).
+            if self.local and self.tag_triggered:
+                self.add('workflow.release-way', a, 'fail',
+                         f'both ways present: {name} releases on tag push next to scripts/package.sh',
+                         'keep one: delete the workflow (local) or scripts/package.sh (CI)', doc, blocks=True)
+            elif self.local:
+                self.add('workflow.release-way', a, 'pass', 'local packaging (scripts/package.sh)')
+            elif self.tag_triggered:
+                self.add('workflow.release-way', a, 'pass', f'CI ({name} runs on tag push)')
             else:
+                self.add('workflow.release-way', a, 'fail', 'no way to release: no scripts/package.sh and no tag-triggered workflow',
+                         'copy desktop/scripts/package.sh (local) or desktop/.github/workflows/release-ci.yml (CI)', doc, blocks=True)
+            if name == 'release.yml' and rel and self.tag_triggered and not self.local:
+                self.add('workflow.name', a, 'warn', 'the CI workflow is still named release.yml',
+                         'git mv it to release-ci.yml', doc)
+            if rel:
                 checks = {
                     'check job (tag/pubspec/l10n)': re.search(r'^\s{2}check:\s*$', rel, re.M),
                     f'FLUTTER_VERSION pinned': 'FLUTTER_VERSION' in rel,
@@ -333,15 +351,11 @@ class Audit:
                 if missing:
                     # The old workflow still releases — upgrading is debt, and it
                     # pulls in the 'upgrade' items (installer, install.sh, icons).
-                    self.add('workflow.desktop', a, 'fail', 'release.yml is an older template (still releases): missing ' + '; '.join(missing),
-                             'replace with desktop/.github/workflows/release.yml (keep app-specific build steps); '
+                    self.add('workflow.desktop', a, 'fail', f'{name} is an older template: missing ' + '; '.join(missing),
+                             'replace with desktop/.github/workflows/release-ci.yml (keep app-specific build steps); '
                              'fix the items marked "업그레이드 시 필요" in the same PR', doc)
                 else:
-                    self.add('workflow.desktop', a, 'pass', 'release.yml matches the conventions-v1 template')
-                # A manual run started on a tag has ref_type 'tag' too: the release job must also require a push.
-                if "github.ref_type == 'tag'" in rel and "github.event_name == 'push' && github.ref_type == 'tag'" not in rel:
-                    self.add('workflow.manual-run', a, 'warn', 'a manual run started on a tag would try to create the Release',
-                             "release job: if: github.event_name == 'push' && github.ref_type == 'tag' (keep the rest of the condition)", doc)
+                    self.add('workflow.desktop', a, 'pass', f'{name} matches the conventions-v1 template')
                 pin = re.search(r'FLUTTER_VERSION:\s*"([^"]+)"', rel)
                 if pin and pin.group(1) != FLUTTER_VERSION:
                     self.add('workflow.flutter-version', a, 'warn',
@@ -351,10 +365,10 @@ class Audit:
                 self.add('workflow.notes-header', a, 'fail', 'release-notes-header.md still has __MIN_MACOS__',
                          'set it to MACOSX_DEPLOYMENT_TARGET from macos/Runner.xcodeproj/project.pbxproj', doc,
                          blocks=self.modern, upgrade=True)
-            other = [n for n in files if n not in ('release.yml', 'release-ios.yml', 'release-android.yml')]
+            other = [n for n in files if n not in ('release-ci.yml', 'release.yml', 'release-ios.yml', 'release-android.yml')]
             if other:
                 self.add('workflow.extra', a, 'warn', 'other workflows: ' + ', '.join(sorted(other)),
-                         'fine for CI/tests; a second release workflow should be merged into release.yml', doc)
+                         'fine for CI/tests; a second release workflow should be merged into release-ci.yml', doc)
         if self.mobile:
             for name, plat in (('release-ios.yml', 'ios'), ('release-android.yml', 'android')):
                 if plat not in self.platforms:
@@ -654,6 +668,9 @@ class Audit:
         wf = self.repo / '.github/workflows'
         used = set()
         for p in wf.glob('*.y*ml') if wf.is_dir() else []:
+            # With local packaging the desktop workflow, and its secrets, are optional.
+            if p.name in ('release-ci.yml', 'release.yml') and self.local and not self.tag_triggered:
+                continue
             used |= set(re.findall(r'secrets\.([A-Z0-9_]+)', p.read_text(encoding='utf-8', errors='replace')))
         used.discard('GITHUB_TOKEN')
         if not used:

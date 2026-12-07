@@ -23,7 +23,7 @@
 | 폴더 | 내용 |
 |---|---|
 | [`../common/`](../common/) | 모든 앱: 정보 창, `app_identity.dart`, 추가 라이선스 등록, ARB 키, 아이콘 생성 스크립트, 버전 올림 스크립트, README 템플릿과 스크린샷·GIF 도구 |
-| [`../desktop/`](../desktop/) | macOS/Windows/Linux 릴리스 워크플로, Inno Setup 스크립트, Linux `install.sh`, 릴리스 노트 헤더 |
+| [`../desktop/`](../desktop/) | macOS/Windows/Linux 로컬 패키징 스크립트 또는 CI 워크플로(`release-ci.yml`), Inno Setup 스크립트, Linux `install.sh`, 릴리스 노트 헤더 |
 | [`../mobile/`](../mobile/) | iOS/Android 릴리스 워크플로, Fastlane |
 
 ## 문서
@@ -33,7 +33,7 @@
 | [identity.md](identity.md) | 앱 이름 표기, bundle id / applicationId, 게시자, 저작권 문자열 — **다른 모든 문서가 참조하는 값** |
 | [versioning.md](versioning.md) | `pubspec.yaml` 버전 형식, build number 규칙, 버전을 읽는 방법 |
 | [tagging.md](tagging.md) | 태그 형식, 태그를 다는 시점과 절차, 커밋 메시지 |
-| [workflow.md](workflow.md) | GitHub Actions 구성 규칙 (트리거, 잡 구조, Flutter 버전 고정, 릴리스 노트) |
+| [workflow.md](workflow.md) | 릴리스 빌드 규칙: 로컬 패키징과 CI 중 선택, Flutter 버전 고정, 릴리스 노트 |
 | [packaging.md](packaging.md) | OS별 산출물 형식, 파일 이름, 설치 프로그램 설정 |
 | [about-dialog.md](about-dialog.md) | 정보 창(About)의 필수 항목, 배치, 진입 경로 |
 | [icons.md](icons.md) | 앱 아이콘 원본과 생성 파이프라인, 앱 안 UI 아이콘 테마 |
@@ -86,8 +86,8 @@
    - 앱 바 오른쪽 `설정 | 정보` 버튼
 8. **정보 창** — [about-dialog.md](about-dialog.md) 형식대로. 버전은
    `package_info_plus`로 읽고 코드에 하드코딩하지 않습니다.
-9. **릴리스 워크플로 복사** — 데스크톱은 [`../desktop/`](../desktop/),
-   모바일은 [`../mobile/`](../mobile/). 시크릿 등록.
+9. **릴리스 구성 복사** — 데스크톱은 [`../desktop/`](../desktop/)(로컬 패키징과 CI 중
+   하나를 골라 준비), 모바일은 [`../mobile/`](../mobile/)(시크릿 등록).
 10. **README / CLAUDE.md**
    - `python3 tool/readme/init_readme.py`로 README 뼈대를 만듭니다
      ([readme-guide.md](readme-guide.md)). 스크린샷과 데모 GIF는 첫 화면이
@@ -101,7 +101,7 @@
    규약을 따른다. 이 앱에 적용된 규약 버전: conventions-v1
    ```
 11. **첫 태그** — 데스크톱은 프리릴리스 `v0.1.0-rc.1`, 모바일은 `v0.1.0`
-    (내부 테스트)을 태그해서 파이프라인 전체가 한 번 끝까지 도는 것을 확인한
+    (내부 테스트)을 태그해서 파이프라인 전체(데스크톱 로컬 방식은 `package.sh --upload`까지)가 한 번 끝까지 도는 것을 확인한
     뒤 기능 개발을 시작합니다 ([tagging.md](tagging.md) §1). README는 이
     단계에서 구조만 갖추면 됩니다.
 

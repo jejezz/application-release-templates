@@ -1,7 +1,8 @@
 # Flutter 데스크톱 릴리스 워크플로 템플릿
 
-macOS/Windows/Linux용 Flutter 데스크톱 앱을 태그 푸시 한 번으로 빌드해서
-GitHub Release에 올리는 구성입니다. macOS는 Developer ID 서명 + 공증까지
+macOS/Windows/Linux용 Flutter 데스크톱 앱의 설치 파일을 만들어 GitHub
+Release에 올리는 구성입니다. **로컬 패키징**(기본 권장)과 **CI** 중 하나를
+고릅니다 ([비교](../conventions/workflow.md)). macOS는 Developer ID 서명 + 공증까지
 포함합니다 — [portside-flutter](https://github.com/jejezz/portside-flutter)
 저장소에서 실제로 검증한 뒤 이 템플릿으로 일반화했습니다.
 
@@ -11,12 +12,51 @@ GitHub Release에 올리는 구성입니다. macOS는 Developer ID 서명 + 공�
 
 | 것 | 위치 |
 |---|---|
-| GitHub Actions 워크플로 | [`.github/workflows/release.yml`](.github/workflows/release.yml) |
+| 로컬 방식: 패키징·업로드 스크립트 | [`scripts/package.sh`](scripts/package.sh) |
+| CI 방식: 태그로 도는 워크플로 | [`.github/workflows/release-ci.yml`](.github/workflows/release-ci.yml) |
 | 릴리스 노트 머리말 | [`.github/release-notes-header.md`](.github/release-notes-header.md) |
 | Windows Inno Setup 스크립트 | [`installer/windows/app.iss`](installer/windows/app.iss) |
 | Linux 설치 스크립트 | [`linux/install.sh`](linux/install.sh) |
 
-`release.yml`은 태그(`vX.Y.Z`, `vX.Y.Z-rc.N`)를 푸시하면 다음 순서로 돕니다.
+## 로컬 방식 (기본 권장)
+
+태그를 `main`에 푸시한 뒤, 앱이 지원하는 OS마다 태그와 같은 커밋에서
+실행합니다 (Windows는 Git Bash).
+
+```bash
+scripts/package.sh --upload v1.4.2
+```
+
+`--upload` 없이 실행하면 `dist/`에 만들기만 합니다 (빌드 확인용). 업로드하면
+릴리스가 없을 때는 **초안**으로 만들고, `SHA256SUMS.txt`에서 이 OS의 줄만
+갱신합니다. 모든 OS를 올린 뒤 게시합니다.
+
+```bash
+gh release edit v1.4.2 --draft=false
+```
+
+[Daylight Taskbench](https://github.com/jejezz/daylight-taskbench)의 릴리스
+흐름은 `scripts/package.sh`가 있는 저장소에서 같은 일을 버튼으로 합니다.
+
+컴퓨터마다 한 번 필요한 준비:
+
+| OS | 준비 |
+|---|---|
+| 공통 | Flutter(`package.sh`의 `FLUTTER_VERSION`과 같게), `gh auth login` |
+| macOS | `brew install create-dmg`, 키체인에 "Developer ID Application" 인증서, 공증 정보 저장: `xcrun notarytool store-credentials notary --apple-id <Apple ID> --team-id <Team ID>` (앱 암호를 물어봅니다) |
+| Windows | Git for Windows, Inno Setup 6 |
+| Linux | `clang cmake ninja-build pkg-config libgtk-3-dev liblzma-dev` |
+
+## CI 방식
+
+태그(`vX.Y.Z`, `vX.Y.Z-rc.N`)를 푸시하면 GitHub Actions가 빌드해서
+게시합니다. 빌드만 확인하려면 수동으로 실행합니다 (게시하지 않습니다).
+
+```bash
+gh workflow run release-ci.yml --ref main
+```
+
+다음 순서로 돕니다.
 
 1. **`check`** — 다음 중 하나라도 해당하면 여기서 멈춥니다.
    - 태그가 `pubspec.yaml` 버전과 다름
@@ -48,9 +88,14 @@ GitHub Release에 올리는 구성입니다. macOS는 Developer ID 서명 + 공�
    flutter create --platforms=macos,windows,linux .
    ```
 2. 이 폴더의 내용을 새 앱 저장소의 같은 경로에 복사합니다.
-   - `.github/` → 저장소 루트 `.github/`
-     (`workflows/release.yml`, `release-notes-header.md`)
+   - `.github/release-notes-header.md` → 저장소 루트 `.github/`
    - `installer/windows/app.iss` → 저장소 루트 `installer/windows/`
+   - **고른 방식 하나만**:
+     - 로컬: `scripts/package.sh` → 저장소 루트 `scripts/` (실행 권한 유지).
+       `.gitignore`에 `/dist/`를, `.gitattributes`에 `*.sh text eol=lf`를
+       더합니다 (Windows에서 CRLF로 받으면 Git Bash가 실행하지 못합니다).
+     - CI: `.github/workflows/release-ci.yml` → 저장소 루트
+       `.github/workflows/`
    - `linux/install.sh` → 저장소 루트 `linux/`
    - [`../common/`](../common/)도 함께 적용합니다. 특히 아이콘 스크립트가
      만드는 `linux/runner/resources/app_icon.png`가 없으면 Linux 빌드가
@@ -71,8 +116,8 @@ GitHub Release에 올리는 구성입니다. macOS는 Developer ID 서명 + 공�
    Windows가 다음 버전을 다른 앱으로 인식해서 업그레이드/제거가 깨집니다.
 5. `.github/release-notes-header.md`의 `__MIN_MACOS__`를 앱의 최소 macOS
    버전으로 바꿉니다.
-6. GitHub 저장소 Settings → Secrets and variables → Actions 에 아래
-   시크릿을 등록합니다.
+6. **CI 방식일 때만**: 저장소 Settings → Secrets and variables →
+   Actions 에 아래 시크릿을 등록합니다.
 
    | 플랫폼 | 시크릿 | 비고 |
    |---|---|---|
@@ -92,7 +137,7 @@ GitHub Release에 올리는 구성입니다. macOS는 Developer ID 서명 + 공�
 
 ## Developer ID 인증서가 아직 없다면
 
-당장 서명 없이 먼저 배포해보고 싶다면 `release.yml`의 "Import Developer ID
+당장 서명 없이 먼저 배포해보고 싶다면 `release-ci.yml`의 "Import Developer ID
 certificate", "Sign app", "Notarize DMG" 세 스텝을 지우십시오. `flutter
 build macos --release`가 만드는 애드혹(ad-hoc) 서명 그대로 DMG를 만들어
 올리며, 받는 사람 Mac에서는 Gatekeeper가 "확인되지 않은 개발자" 경고를
@@ -100,6 +145,12 @@ build macos --release`가 만드는 애드혹(ad-hoc) 서명 그대로 DMG를 �
 됩니다.
 
 ## 검증 상태
+
+**로컬 패키징 (2026-12-08)**: `scripts/package.sh`는 가짜 `flutter`·`gh`로
+업로드, 체크섬 합치기, 잘못된 태그 거부만 확인했습니다. **실제 빌드·서명·
+공증·업로드는 세 OS 모두 아직 돌려 보지 않았습니다.** 처음 적용하는 앱에서
+프리릴리스 태그로 확인하고 결과를 여기에 적습니다. 아래 기록은 CI 방식
+(당시 파일 이름 `release.yml`) 쪽입니다.
 
 **conventions-v1 개편 (2026-09-24)**: `check` 잡, 산출물 이름 규칙,
 프리릴리스, `SHA256SUMS.txt`, Linux `.desktop`·아이콘·`install.sh`,

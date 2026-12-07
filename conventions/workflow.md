@@ -1,6 +1,41 @@
-# GitHub Actions 워크플로 규칙
+# 릴리스 빌드 규칙 (로컬 패키징 또는 CI)
 
-구체적인 YAML은 [`../desktop/.github/workflows/release.yml`](../desktop/.github/workflows/release.yml)과
+## 원칙: 데스크톱 릴리스는 두 방식 중 하나를 고른다
+
+| | 로컬 (기본 권장) | CI |
+|---|---|---|
+| 복사하는 파일 | [`scripts/package.sh`](../desktop/scripts/package.sh) | [`.github/workflows/release-ci.yml`](../desktop/.github/workflows/release-ci.yml) |
+| 태그를 푸시하면 | 아무것도 공개되지 않음 | 빌드해서 게시 |
+| 필요한 것 | 지원하는 OS의 컴퓨터, 컴퓨터마다 서명 준비 | GitHub 시크릿 |
+| 비용 | 없음 | 비공개 저장소는 Actions 사용 시간 차감 (macOS가 가장 비쌈) |
+
+**앱은 하나만 적용합니다.** 둘 다 있으면 태그를 푸시할 때 CI가 게시하면서
+로컬에서도 올리게 되므로, `package.sh --upload`와 점검 도구가 막습니다.
+고른 방식은 앱의 `CLAUDE.md`에 적습니다.
+
+(2026-12-08 결정. 아래 "현재 상태" 표는 그 전의 CI 방식 기록입니다.)
+
+### 로컬 방식
+
+- OS마다 그 컴퓨터에서 `scripts/package.sh --upload vX.Y.Z`를 실행해 같은
+  GitHub Release에 올립니다.
+- 릴리스는 **초안**으로 만들고, 지원하는 OS를 모두 올린 뒤 게시합니다.
+  일부 OS 자산만 붙은 릴리스가 공개되지 않게 하기 위해서입니다 (앱의
+  업데이트 확인에 잡힙니다).
+- 스크립트는 아래 검사 잡과 같은 항목을 빌드 전에 확인하고, 체크아웃이
+  태그와 다르면 멈춥니다.
+- `SHA256SUMS.txt`는 하나이고, 각 OS는 자기 줄만 갱신합니다.
+
+### CI 방식
+
+- `release-ci.yml`이 태그 푸시로 검사·빌드·게시를 한 번에 합니다.
+- 수동 실행(`workflow_dispatch`)은 빌드 검증이며 게시하지 않습니다.
+
+모바일(TestFlight / Play)은 이 선택의 대상이 아니며 태그로 CI가 올립니다.
+
+## GitHub Actions
+
+구체적인 YAML은 [`../desktop/.github/workflows/release-ci.yml`](../desktop/.github/workflows/release-ci.yml)과
 [`../mobile/.github/workflows/`](../mobile/.github/workflows/)에 있습니다.
 이 문서는 템플릿을 고치거나 앱에 맞게 바꿀 때 지켜야 할 규칙입니다.
 
@@ -18,12 +53,11 @@
 
 ### 1. 트리거
 
-- 데스크톱은 `push: tags: ["v*.*.*"]`로 트리거하고, 프리릴리스 태그도
-  이 패턴에 걸립니다.
-- 모바일은 같은 태그 패턴으로 트리거하고, `workflow_dispatch`(build number
-  덮어쓰기용)를 허용합니다.
-- 데스크톱의 `workflow_dispatch`는 빌드 검증용이라 Release를 만들지
-  않습니다 ([tagging.md](tagging.md)).
+- 데스크톱(`release-ci.yml`)은 `push: tags: ["v*.*.*"]`와
+  `workflow_dispatch`(게시하지 않는 빌드 검증, [tagging.md](tagging.md) §3)를
+  씁니다.
+- 모바일은 `push: tags: ["v*.*.*"]`로 트리거하고, `workflow_dispatch`(build
+  number 덮어쓰기용)를 허용합니다.
 
 ### 2. 잡 구조: 검사 → 병렬 빌드 → 한 번에 릴리스
 
@@ -45,9 +79,9 @@ check ──┬─ build-macos ───┐
 - 데스크톱 `check` 잡은 표시 이름, 파일 이름, 버전, 프리릴리스 여부를
   출력하고, 빌드 잡은 이 값으로 산출물 이름을 짓습니다.
 - 모든 플랫폼이 성공했을 때만 `release` 잡이 Release를 만듭니다.
-  portside처럼 한 잡이 먼저 Release를 만들고 나머지가 업로드하는 구조는
-  쓰지 않습니다. 이 구조에서는 일부 플랫폼 자산만 붙은 릴리스가 남을 수
-  있기 때문입니다.
+  portside처럼 한 잡이 먼저 Release를 **공개로** 만들고 나머지가 업로드하는
+  구조는 쓰지 않습니다. 일부 플랫폼 자산만 붙은 릴리스가 공개되기
+  때문입니다 (로컬 패키징은 초안으로 이를 막습니다).
 - `release` 잡만 `permissions: contents: write`를 가집니다.
 
 ### 3. 도구 버전 고정

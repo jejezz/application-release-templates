@@ -27,6 +27,10 @@ name: Release
 #   - `hashFiles('l10n.yaml')` is relative to the repository root: write
 #     hashFiles('gui/l10n.yaml').
 #
+# This is the CI way to release (conventions/workflow.md). The other way is
+# local packaging (scripts/package.sh). An app uses ONE of them: with both,
+# pushing a tag releases here while the packages are also uploaded by hand.
+#
 # Push a `vX.Y.Z` (or `vX.Y.Z-rc.N`) tag to:
 #   1. check  — the tag must equal pubspec.yaml's version, and every
 #               translation must be present (conventions/versioning.md,
