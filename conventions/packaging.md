@@ -63,7 +63,7 @@ Rust 등 네이티브 코드 때문에 한 아키텍처만 빌드되면(allwinne
 | 지시어 | 값 |
 |---|---|
 | `AppId` | 앱마다 새 GUID. 릴리스 후 변경 금지 |
-| `AppName` | 표시 이름. CI가 `AppInfo.xcconfig`의 `PRODUCT_NAME`에서 읽습니다 (dove-zip 방식). `pubspec.yaml`의 `name:`을 쓰면 snake_case가 됩니다 |
+| `AppName` | 표시 이름. `package.sh`·CI가 `AppInfo.xcconfig`의 `PRODUCT_NAME`에서 읽습니다 (dove-zip 방식). `pubspec.yaml`의 `name:`을 쓰면 snake_case가 됩니다 |
 | `AppVersion`, `VersionInfoVersion` | 태그에서 `v`를 뺀 값 |
 | `AppPublisher`, `AppPublisherURL`, `AppCopyright` | [identity.md](identity.md) 값 |
 | `OutputBaseFilename` | `{#MyFileName}-{#MyAppVersion}-windows-x64-setup` |
@@ -102,9 +102,17 @@ Rust 등 네이티브 코드 때문에 한 아키텍처만 빌드되면(allwinne
 올라가므로 Flutter 기본값을 그대로 씁니다. 사이드로딩용 APK가 필요할
 때만 위 1번 규칙으로 이름을 붙여 Release에 첨부합니다.
 
-### 6. 로컬 릴리스 스크립트
+### 6. 로컬 패키징 스크립트
 
-CI와 다른 경로로 산출물을 만들지 않습니다. `scripts/release.sh`처럼 로컬
-전용 릴리스 스크립트(MacBroom, allwinner)가 있는 앱은, CI로 옮긴 뒤 로컬
-스크립트를 **개발용 빌드 스크립트**(`scripts/build-app*.sh`)로만
-남깁니다.
+데스크톱 산출물은 `scripts/package.sh`
+([`../desktop/scripts/package.sh`](../desktop/scripts/package.sh))로 만드는
+것이 원칙입니다 ([workflow.md](workflow.md)). 이름과 형식은 위 1~4번을
+따릅니다.
+
+- 앱마다 다른 로컬 릴리스 스크립트(`scripts/release.sh` 등)를 따로 두지
+  않습니다. 앱 고유의 빌드 단계(Rust 등)는 `package.sh`에 넣습니다.
+- GitHub Actions도 쓰는 앱은 패키징 단계를 고칠 때 `package.sh`와
+  `release.yml`을 함께 고칩니다. 같은 태그에서 두 방식의 산출물이 같아야
+  합니다.
+- 서명·공증 정보는 스크립트나 저장소에 적지 않고 키체인(macOS
+  `notarytool store-credentials`)에 둡니다.

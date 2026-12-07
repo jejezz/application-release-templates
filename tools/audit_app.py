@@ -104,7 +104,10 @@ class Audit:
         rel = self.read('.github/workflows/release.yml', repo=True)
         # Does the app already run the conventions-v1 desktop workflow? Several
         # checks only break a release under it.
-        self.modern = bool(re.search(r'^\s{2}check:\s*$', rel, re.M)) and 'macos-universal.dmg' in rel
+        self.local = (self.repo / 'scripts/package.sh').is_file()
+        self.modern = self.local or (bool(re.search(r'^\s{2}check:\s*$', rel, re.M)) and 'macos-universal.dmg' in rel)
+        # A desktop workflow that still publishes on tag push.
+        self.tag_triggered = bool(re.search(r'^\s+push:\s*\n\s+tags:', rel, re.M))
 
     # -- helpers -----------------------------------------------------------
     def read(self, rel: str, repo: bool = False) -> str:
@@ -318,9 +321,18 @@ class Audit:
         files = {p.name: p.read_text(encoding='utf-8', errors='replace') for p in wf.glob('*.y*ml')} if wf.is_dir() else {}
         if self.desktop:
             rel = files.get('release.yml', '')
+            if not self.local:
+                self.add('workflow.local-packaging', a, 'fail', 'scripts/package.sh missing — packages are built locally',
+                         'copy desktop/scripts/package.sh', doc, blocks=not rel)
+            elif self.tag_triggered:
+                self.add('workflow.local-packaging', a, 'fail',
+                         'release.yml still runs on tag push — CI would create a release next to the local one',
+                         'remove the push trigger (desktop/.github/workflows/release.yml)', doc, blocks=True)
+            else:
+                self.add('workflow.local-packaging', a, 'pass', 'scripts/package.sh present')
             if not rel:
-                self.add('workflow.desktop', a, 'fail', '.github/workflows/release.yml missing — a tag builds nothing',
-                         'copy desktop/.github/workflows/release.yml', doc, blocks=True)
+                if self.local:
+                    self.add('workflow.desktop', a, 'pass', 'no release.yml (GitHub Actions is optional)')
             else:
                 checks = {
                     'check job (tag/pubspec/l10n)': re.search(r'^\s{2}check:\s*$', rel, re.M),
@@ -333,15 +345,15 @@ class Audit:
                 if missing:
                     # The old workflow still releases — upgrading is debt, and it
                     # pulls in the 'upgrade' items (installer, install.sh, icons).
-                    self.add('workflow.desktop', a, 'fail', 'release.yml is an older template (still releases): missing ' + '; '.join(missing),
+                    self.add('workflow.desktop', a, 'fail', 'release.yml is an older template: missing ' + '; '.join(missing),
                              'replace with desktop/.github/workflows/release.yml (keep app-specific build steps); '
                              'fix the items marked "업그레이드 시 필요" in the same PR', doc)
                 else:
                     self.add('workflow.desktop', a, 'pass', 'release.yml matches the conventions-v1 template')
-                # A manual run started on a tag has ref_type 'tag' too: the release job must also require a push.
-                if "github.ref_type == 'tag'" in rel and "github.event_name == 'push' && github.ref_type == 'tag'" not in rel:
-                    self.add('workflow.manual-run', a, 'warn', 'a manual run started on a tag would try to create the Release',
-                             "release job: if: github.event_name == 'push' && github.ref_type == 'tag' (keep the rest of the condition)", doc)
+                # Manual runs publish only when asked (tagging.md §3).
+                if not self.tag_triggered and 'inputs.publish' not in rel:
+                    self.add('workflow.manual-run', a, 'warn', 'release job is not gated by the publish input',
+                             "release job: if: github.ref_type == 'tag' && inputs.publish", doc)
                 pin = re.search(r'FLUTTER_VERSION:\s*"([^"]+)"', rel)
                 if pin and pin.group(1) != FLUTTER_VERSION:
                     self.add('workflow.flutter-version', a, 'warn',
@@ -654,6 +666,9 @@ class Audit:
         wf = self.repo / '.github/workflows'
         used = set()
         for p in wf.glob('*.y*ml') if wf.is_dir() else []:
+            # With local packaging the desktop workflow, and its secrets, are optional.
+            if p.name == 'release.yml' and self.local and not self.tag_triggered:
+                continue
             used |= set(re.findall(r'secrets\.([A-Z0-9_]+)', p.read_text(encoding='utf-8', errors='replace')))
         used.discard('GITHUB_TOKEN')
         if not used:

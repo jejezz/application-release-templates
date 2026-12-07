@@ -1,12 +1,14 @@
 ---
 name: flutter-app-release-check
-description: Pre-release go/no-go check for a Flutter app that follows jejezz/application-release-templates — the "앱 릴리즈 직전 단계 확인". Verifies version bump vs last tag, unpushed work, tag/pubspec match, release workflow, installers, translations, README, tests and GitHub secrets, proposes the next version from the actual changes, then guides bump → PR → tag. Use this whenever the user is about to ship or tag ("릴리즈 해도 돼?", "배포 전에 확인해줘", "v1.2.0 태그 달자", "release 준비", "버전 올리고 배포", "ready to release?", "cut a release") — even if they only say they want to bump the version or push a tag.
+description: Pre-release go/no-go check for a Flutter app that follows jejezz/application-release-templates — the "앱 릴리즈 직전 단계 확인". Verifies version bump vs last tag, unpushed work, tag/pubspec match, packaging script and workflow, installers, translations, README, tests and GitHub secrets, proposes the next version from the actual changes, then guides bump → PR → tag → local packaging. Use this whenever the user is about to ship or tag ("릴리즈 해도 돼?", "배포 전에 확인해줘", "v1.2.0 태그 달자", "release 준비", "버전 올리고 배포", "ready to release?", "cut a release") — even if they only say they want to bump the version or push a tag.
 ---
 
 # Release check (앱 릴리즈 직전 단계 확인)
 
-A release tag triggers CI that builds, signs and publishes to GitHub Releases
-(desktop) or TestFlight / Play (mobile). A bad tag is expensive: published
+Desktop packages are built locally after tagging (`scripts/package.sh
+--upload`, once per OS, into a draft release; GitHub Actions is a manual
+alternative). A mobile tag triggers CI that uploads to TestFlight / Play. A
+bad release is expensive: published
 assets can't be quietly replaced and tags must not be moved
 (`conventions/tagging.md` §2). This skill finds what would make the release
 fail or ship wrong **before** the tag, then walks the user through
@@ -40,8 +42,8 @@ origin, version bumped, tag free, and GitHub secrets vs what the workflows
 use). The JSON has `verdict` (`go` · `bump` · `hold`) and per check
 `blocks_release` / `needed_for_upgrade`:
 
-- 🛑 `blocks_release` — breaks this release with the workflow the app has
-  **now** (the check job rejects the tag, a secret is missing, users would
+- 🛑 `blocks_release` — breaks this release with the setup the app has
+  **now** (`package.sh` or the check job rejects the tag, a secret is missing, users would
   get a wrong version or missing artifacts). These decide the verdict.
 - ⤴ `needed_for_upgrade` — only matters once the app moves to the
   conventions-v1 workflow. Not a blocker today; mention it as a bundle.
@@ -61,8 +63,8 @@ gh run list --workflow release.yml -L 3          # release-ios.yml / release-and
 
 A failing test or analyzer error blocks the release.
 
-A pre-release tag (`vX.Y.Z-rc.N`) is judged the same way, except that CI
-checks only the README's structure for it (`readme-guide.md` "단계별 기준") —
+A pre-release tag (`vX.Y.Z-rc.N`) is judged the same way, except that
+`package.sh` / CI checks only the README's structure for it (`readme-guide.md` "단계별 기준") —
 so for a pre-release, README content TODOs are not blockers; say so in the
 report.
 
@@ -118,11 +120,11 @@ analyze · test 289 · 번역 · README · 시크릿 6/6 · 최근 CI 성공
   If `scripts/bump-version.sh` is missing, copy it from
   `$T/common/scripts/` in the same PR (it's part of the conventions).
 - Pushing the branch and opening the PR are outward-facing: ask first.
-- Desktop apps can prove the build before tagging with a manual run —
-  `gh workflow run release.yml --ref release/v1.4.0` builds every platform
-  and never publishes (`tagging.md` §3). Offer it when the workflow, native
-  dependencies or Flutter version changed since the last release; ask before
-  running it.
+- Desktop apps can prove the build before tagging: `scripts/package.sh` (no
+  `--upload`) on this machine, or `gh workflow run release.yml --ref
+  release/v1.4.0` for every platform without publishing. Offer it when the
+  packaging steps, native dependencies or Flutter version changed since the
+  last release; ask before running the workflow.
 - After the PR merges, tag `main`:
   ```bash
   git switch main && git pull --ff-only
@@ -131,6 +133,13 @@ analyze · test 289 · 번역 · README · 시크릿 6/6 · 최근 CI 성공
   ```
   If `pull --ff-only` refuses (e.g. the PR was squash-merged and local `main`
   had other commits), reset to `origin/main` after confirming nothing local
-  is lost. Pushing the tag publishes the release: get an explicit "yes" for
-  this exact tag right before pushing, then `gh run watch` and report the
-  outcome with the release URL.
+  is lost. A pushed tag must not be moved (and on mobile it uploads to the
+  store): get an explicit "yes" for this exact tag right before pushing.
+- Desktop: after the tag, run `scripts/package.sh --upload v1.4.0` on this
+  machine and tell the user to run it on the other OSes (or use Daylight
+  Taskbench there). Publishing the draft (`gh release edit v1.4.0
+  --draft=false`) makes the release public: ask first, after checking that
+  every OS's asset is attached, then report the release URL.
+- Desktop with the Actions alternative (no `package.sh`, or the user chooses
+  it): `gh workflow run release.yml --ref v1.4.0 -f publish=true` publishes —
+  ask first, then `gh run watch`.

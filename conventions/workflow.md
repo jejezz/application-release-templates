@@ -1,4 +1,25 @@
-# GitHub Actions 워크플로 규칙
+# 릴리스 빌드 규칙 (로컬 패키징, GitHub Actions)
+
+## 원칙: 데스크톱 릴리스 패키지는 로컬에서 만든다
+
+(2026-12-08 결정. 아래 "현재 상태" 표는 그 전의 CI 방식 기록입니다.)
+
+- OS마다 그 컴퓨터에서 `scripts/package.sh --upload vX.Y.Z`
+  ([`../desktop/scripts/package.sh`](../desktop/scripts/package.sh))를 실행해
+  같은 GitHub Release에 올립니다.
+- 릴리스는 **초안**으로 만들고, 지원하는 OS를 모두 올린 뒤 게시합니다.
+  일부 OS 자산만 붙은 릴리스가 공개되지 않게 하기 위해서입니다 (앱의
+  업데이트 확인에 잡힙니다).
+- 스크립트는 아래 검사 잡과 같은 항목을 빌드 전에 확인하고, 체크아웃이
+  태그와 다르면 멈춥니다.
+- `SHA256SUMS.txt`는 하나이고, 각 OS는 자기 줄만 갱신합니다.
+- GitHub Actions는 **선택**입니다. 태그 푸시로는 돌지 않고
+  `gh workflow run release.yml --ref vX.Y.Z -f publish=true`로만 게시합니다.
+  한 태그에는 한 방식만 씁니다.
+- 모바일(TestFlight / Play)은 이 원칙의 대상이 아니며 지금처럼 태그로
+  CI가 올립니다.
+
+## GitHub Actions
 
 구체적인 YAML은 [`../desktop/.github/workflows/release.yml`](../desktop/.github/workflows/release.yml)과
 [`../mobile/.github/workflows/`](../mobile/.github/workflows/)에 있습니다.
@@ -18,18 +39,17 @@
 
 ### 1. 트리거
 
-- 데스크톱은 `push: tags: ["v*.*.*"]`로 트리거하고, 프리릴리스 태그도
-  이 패턴에 걸립니다.
-- 모바일은 같은 태그 패턴으로 트리거하고, `workflow_dispatch`(build number
-  덮어쓰기용)를 허용합니다.
-- 데스크톱의 `workflow_dispatch`는 빌드 검증용이라 Release를 만들지
-  않습니다 ([tagging.md](tagging.md)).
+- 데스크톱은 `workflow_dispatch`만 씁니다. `push: tags` 트리거를 두지
+  않습니다. `publish` 입력(기본 `false`)이 없으면 빌드 검증입니다
+  ([tagging.md](tagging.md) §3).
+- 모바일은 `push: tags: ["v*.*.*"]`로 트리거하고, `workflow_dispatch`(build
+  number 덮어쓰기용)를 허용합니다.
 
 ### 2. 잡 구조: 검사 → 병렬 빌드 → 한 번에 릴리스
 
 ```
 check ──┬─ build-macos ───┐
-        ├─ build-windows ─┼─ release (태그 푸시일 때만: SHA256SUMS + gh release create)
+        ├─ build-windows ─┼─ release (태그에서 publish=true일 때만: SHA256SUMS + gh release create)
         └─ build-linux ───┘
 ```
 
@@ -45,9 +65,9 @@ check ──┬─ build-macos ───┐
 - 데스크톱 `check` 잡은 표시 이름, 파일 이름, 버전, 프리릴리스 여부를
   출력하고, 빌드 잡은 이 값으로 산출물 이름을 짓습니다.
 - 모든 플랫폼이 성공했을 때만 `release` 잡이 Release를 만듭니다.
-  portside처럼 한 잡이 먼저 Release를 만들고 나머지가 업로드하는 구조는
-  쓰지 않습니다. 이 구조에서는 일부 플랫폼 자산만 붙은 릴리스가 남을 수
-  있기 때문입니다.
+  portside처럼 한 잡이 먼저 Release를 **공개로** 만들고 나머지가 업로드하는
+  구조는 쓰지 않습니다. 일부 플랫폼 자산만 붙은 릴리스가 공개되기
+  때문입니다 (로컬 패키징은 초안으로 이를 막습니다).
 - `release` 잡만 `permissions: contents: write`를 가집니다.
 
 ### 3. 도구 버전 고정
