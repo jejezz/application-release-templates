@@ -38,13 +38,19 @@ gh release edit v1.4.2 --draft=false
 [Daylight Taskbench](https://github.com/jejezz/daylight-taskbench)의 릴리스
 흐름은 `scripts/package.sh`가 있는 저장소에서 같은 일을 버튼으로 합니다.
 
-컴퓨터마다 한 번 필요한 준비:
+컴퓨터마다 한 번 필요한 준비입니다. 빠진 것은 설치 명령과 함께 한 번에
+확인할 수 있습니다.
+
+```bash
+scripts/package.sh --check
+```
+
 
 | OS | 준비 |
 |---|---|
 | 공통 | Flutter(`package.sh`의 `FLUTTER_VERSION`과 같게), `gh auth login` |
-| macOS | `brew install create-dmg`, 키체인에 "Developer ID Application" 인증서, 공증 정보 저장: `xcrun notarytool store-credentials notary --apple-id <Apple ID> --team-id <Team ID>` (앱 암호를 물어봅니다) |
-| Windows | Git for Windows, Inno Setup 6 |
+| macOS | Xcode, CocoaPods(`macos/Podfile`이 있을 때), `brew install create-dmg`, 키체인에 "Developer ID Application" 인증서, 공증 정보 저장: `xcrun notarytool store-credentials daylight-notary --apple-id <Apple ID> --team-id <Team ID>` (앱 암호를 물어봅니다) |
+| Windows | Git for Windows, Visual Studio(C++를 사용한 데스크톱 개발), Inno Setup 6 |
 | Linux | `clang cmake ninja-build pkg-config libgtk-3-dev liblzma-dev` |
 
 ## CI 방식
