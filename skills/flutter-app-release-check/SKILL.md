@@ -5,9 +5,11 @@ description: Pre-release go/no-go check for a Flutter app that follows jejezz/ap
 
 # Release check (앱 릴리즈 직전 단계 확인)
 
-Desktop packages are built locally after tagging (`scripts/package.sh
---upload`, once per OS, into a draft release; GitHub Actions is a manual
-alternative). A mobile tag triggers CI that uploads to TestFlight / Play. A
+A desktop app releases one of two ways (`workflow.md`): **local**
+(`scripts/package.sh --upload` once per OS into a draft release) or **CI**
+(`release-ci.yml`: pushing the tag builds and publishes). Check which the app
+has before anything else. A mobile tag triggers CI that uploads to TestFlight /
+Play. A
 bad release is expensive: published
 assets can't be quietly replaced and tags must not be moved
 (`conventions/tagging.md` §2). This skill finds what would make the release
@@ -58,7 +60,7 @@ flutter test --reporter=failures-only
 LAST=$(git describe --tags --abbrev=0 2>/dev/null)
 git log --oneline "$LAST"..origin/main ; git log --oneline "$LAST"..HEAD
 git diff --stat "$LAST"..HEAD -- lib assets pubspec.yaml
-gh run list --workflow release.yml -L 3          # release-ios.yml / release-android.yml for mobile
+gh run list --workflow release-ci.yml -L 3       # CI way; release-ios.yml / release-android.yml for mobile
 ```
 
 A failing test or analyzer error blocks the release.
@@ -121,10 +123,11 @@ analyze · test 289 · 번역 · README · 시크릿 6/6 · 최근 CI 성공
   `$T/common/scripts/` in the same PR (it's part of the conventions).
 - Pushing the branch and opening the PR are outward-facing: ask first.
 - Desktop apps can prove the build before tagging: `scripts/package.sh` (no
-  `--upload`) on this machine, or `gh workflow run release.yml --ref
-  release/v1.4.0` for every platform without publishing. Offer it when the
-  packaging steps, native dependencies or Flutter version changed since the
-  last release; ask before running the workflow.
+  `--upload`) on this machine, or for the CI way `gh workflow run
+  release-ci.yml --ref release/v1.4.0` (every platform, never publishes).
+  Offer it when the packaging steps, native dependencies or Flutter version
+  changed since the last release; ask before running the workflow (private
+  repositories pay for it).
 - After the PR merges, tag `main`:
   ```bash
   git switch main && git pull --ff-only
@@ -135,11 +138,10 @@ analyze · test 289 · 번역 · README · 시크릿 6/6 · 최근 CI 성공
   had other commits), reset to `origin/main` after confirming nothing local
   is lost. A pushed tag must not be moved (and on mobile it uploads to the
   store): get an explicit "yes" for this exact tag right before pushing.
-- Desktop: after the tag, run `scripts/package.sh --upload v1.4.0` on this
+- Local way: after the tag, run `scripts/package.sh --upload v1.4.0` on this
   machine and tell the user to run it on the other OSes (or use Daylight
   Taskbench there). Publishing the draft (`gh release edit v1.4.0
   --draft=false`) makes the release public: ask first, after checking that
   every OS's asset is attached, then report the release URL.
-- Desktop with the Actions alternative (no `package.sh`, or the user chooses
-  it): `gh workflow run release.yml --ref v1.4.0 -f publish=true` publishes —
-  ask first, then `gh run watch`.
+- CI way: **pushing the tag publishes** — say so when asking for the "yes",
+  then `gh run watch` and report the release URL.

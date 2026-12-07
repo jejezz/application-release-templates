@@ -24,10 +24,13 @@
 # A Flutter app in a subfolder (gui/ beside a Rust crate) is found by its
 # pubspec.yaml; installer/windows/app.iss needs the same path edits as for CI.
 #
-# The GitHub Actions build (.github/workflows/release.yml) is the alternative:
-# it is started by hand and does the same packaging for both OSes.
+# The other way to release is CI (.github/workflows/release-ci.yml, runs on tag
+# push). An app uses one of the two; --upload refuses when the CI one is there.
 
 set -euo pipefail
+
+# Same version as release-ci.yml (conventions/workflow.md §3). Bump it in a PR.
+FLUTTER_VERSION="3.47.1"
 
 die() { echo "error: $*" >&2; exit 1; }
 step() { printf '\n==> %s\n' "$*"; }
@@ -86,6 +89,11 @@ if [ -n "$TAG" ]; then
   [ "$(git rev-parse 'HEAD^{tree}')" = "$(git rev-parse "$TAG^{tree}")" ] \
     || die "the checkout differs from $TAG — switch to it: git switch --detach $TAG"
   [ -z "$(git status --porcelain --untracked-files=no)" ] || die "tracked files have uncommitted changes"
+  for workflow in .github/workflows/release-ci.yml .github/workflows/release.yml; do
+    if [ -f "$workflow" ] && grep -A1 -E '^[[:space:]]+push:' "$workflow" | grep -qE '^[[:space:]]+tags:'; then
+      die "$workflow releases on tag push — use CI, or delete that file to release locally (conventions/workflow.md)"
+    fi
+  done
   command -v gh >/dev/null || die "GitHub CLI (gh) is not installed"
   gh auth status >/dev/null 2>&1 || die "gh is not logged in (gh auth login)"
   [ -n "$(git ls-remote --tags origin "refs/tags/$TAG")" ] || die "tag $TAG is not pushed to origin"
@@ -93,10 +101,9 @@ fi
 
 command -v flutter >/dev/null || die "flutter is not on PATH"
 
-PINNED=$(grep -m1 'FLUTTER_VERSION:' .github/workflows/release.yml 2>/dev/null | sed -E 's/.*"(.*)".*/\1/' | tr -d '\r' || true)
 ACTUAL=$(flutter --version 2>/dev/null | sed -n -E '1s/^Flutter ([^[:space:]]+).*/\1/p' || true)
-if [ -n "$PINNED" ] && [ -n "$ACTUAL" ] && [ "$PINNED" != "$ACTUAL" ]; then
-  echo "warning: building with Flutter $ACTUAL; release.yml pins $PINNED" >&2
+if [ -n "$ACTUAL" ] && [ "$ACTUAL" != "$FLUTTER_VERSION" ]; then
+  echo "warning: building with Flutter $ACTUAL; this script pins $FLUTTER_VERSION" >&2
 fi
 
 if [ "$OS" = macos ]; then

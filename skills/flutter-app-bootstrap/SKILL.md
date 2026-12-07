@@ -121,18 +121,20 @@ Assets:
 
 ## 4. Release pipeline (`workflow.md`, `packaging.md`)
 
-- Desktop: copy `$T/desktop/.github/`, `scripts/package.sh`,
-  `installer/windows/app.iss`, `linux/install.sh`; add `/dist/` to
-  `.gitignore` and `*.sh text eol=lf` to `.gitattributes`. Packages are built
-  locally; the workflow is the manual alternative. In `app.iss` set `AppId` to a fresh GUID (`uuidgen`),
+- Desktop: ask which way to release (`workflow.md`): **local** (default,
+  recommended — no CI cost) or **CI** (pushing a tag builds and publishes).
+  Copy `$T/desktop/.github/release-notes-header.md`, `installer/windows/app.iss`,
+  `linux/install.sh`, plus ONE of: local → `scripts/package.sh` (add `/dist/` to
+  `.gitignore` and `*.sh text eol=lf` to `.gitattributes`); CI →
+  `.github/workflows/release-ci.yml`. Record the choice in `CLAUDE.md`. In `app.iss` set `AppId` to a fresh GUID (`uuidgen`),
   `__REPOSITORY__` in `MyAppURL`, and `MyFirstReleaseYear` if not 2026 (the
   other `__APP_*__` values are local-compile fallbacks CI overrides). In
   `.github/release-notes-header.md` replace `__MIN_MACOS__` with
   `MACOSX_DEPLOYMENT_TARGET` from `macos/Runner.xcodeproj/project.pbxproj`.
 - Mobile: copy `$T/mobile/` per its README and replace `__APP_IDENTIFIER__`.
-- Tell the user the per-machine setup for local packaging (table in the
-  desktop README) and which GitHub secrets mobile needs (desktop secrets only
-  if they want the Actions alternative). Both are theirs to do.
+- Tell the user what their choice needs — local: the per-machine setup (table
+  in the desktop README); CI: the desktop GitHub secrets — plus the mobile
+  secrets. Both are theirs to do.
 
 ## 5. README skeleton and CLAUDE.md (`readme-guide.md` "단계별 기준")
 
@@ -179,9 +181,10 @@ repository, pushing, and pushing the first tag are outward-facing: ask before
 each. Recommend the first tag soon — proving the whole pipeline before feature
 work is the point of this stage (`conventions/README.md` step 11):
 
-- desktop: `v0.1.0-rc.1` — then `scripts/package.sh --upload v0.1.0-rc.1` on
-  each OS and publish the pre-release; only the README structure is checked
-  for pre-release tags, so the unfinished README is fine.
+- desktop: `v0.1.0-rc.1` — local: then `scripts/package.sh --upload
+  v0.1.0-rc.1` on each OS and publish the pre-release; CI: the tag push builds
+  and publishes it. Only the README structure is checked for pre-release tags,
+  so the unfinished README is fine.
 - mobile: `v0.1.0` to the internal test track (stores need numeric versions).
 
 Finish with a short Korean summary: what was created, the audit result,
