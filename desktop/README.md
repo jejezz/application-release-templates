@@ -49,7 +49,7 @@ scripts/package.sh --check
 | OS | 준비 |
 |---|---|
 | 공통 | Flutter(`package.sh`의 `FLUTTER_VERSION`과 같게), `gh auth login` |
-| macOS | Xcode, CocoaPods(`macos/Podfile`이 있을 때), `brew install create-dmg`, 키체인에 "Developer ID Application" 인증서, 공증 정보 저장: `xcrun notarytool store-credentials notary --apple-id <Apple ID> --team-id <Team ID>` (앱 암호를 물어봅니다) |
+| macOS | Xcode, CocoaPods(`macos/Podfile`이 있을 때), `brew install create-dmg`, 키체인에 "Developer ID Application" 인증서, 공증 정보 저장: `xcrun notarytool store-credentials daylight-notary --apple-id <Apple ID> --team-id <Team ID>` (앱 암호를 물어봅니다) |
 | Windows | Git for Windows, Visual Studio(C++를 사용한 데스크톱 개발), Inno Setup 6 |
 | Linux | `clang cmake ninja-build pkg-config libgtk-3-dev liblzma-dev` |
 
