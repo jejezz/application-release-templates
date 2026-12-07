@@ -165,4 +165,4 @@
 
 창 패키지 버전 고정은 빈 앱(Flutter 3.47.5)에 위 순서대로 적용해 `window_manager` 0.5.2,
 `screen_retriever` 0.2.2가 설치되고 `flutter analyze` 경고 없음, `test/` 전체 62개 통과를 확인했습니다 (2026-12-08).
-`app_updater`는 git `ref` 대신 로컬 `updater/` 경로로 넣었습니다 (`updater-v0.2.0` 태그가 아직 원격에 없습니다).
+`app_updater`는 아래 '업데이트' 절의 git 의존성(`updater-v0.2.0`) 그대로 넣었습니다.
