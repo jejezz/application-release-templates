@@ -84,7 +84,9 @@ Then the names and copyright (`identity.md` §2, §4):
 
 ## 3. Shared files and skeleton (`common/README.md`)
 
-Follow `$T/common/README.md` "적용 순서" top to bottom. For a new app copy all
+Follow `$T/common/README.md` "적용 순서" top to bottom, keeping the version
+constraints on `window_manager` and `screen_retriever` (newer releases do not
+compile with the template). For a new app copy all
 of `common/lib/` **including `main.dart`** — it already wires everything the
 conventions ask for: window size (`window_manager`), extra licenses, saved
 theme/color scheme/language (`AppSettings`, keys `theme_mode`/`accent_palette`/`app_locale`), light/dark

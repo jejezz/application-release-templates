@@ -171,7 +171,8 @@ Future<Future<void> Function()> _prepareWindow() async {
 ## 적용 방법
 
 1. `common/lib/window/window_placement.dart`를 `lib/window/`에 복사합니다.
-2. `flutter pub add window_manager screen_retriever shared_preferences`
+2. `flutter pub add 'window_manager:^0.5.1' 'screen_retriever:^0.2.0' shared_preferences`
+   (버전을 고정하는 이유는 [common/README.md](../common/README.md) '창 패키지 버전 고정')
 3. `main()`을 §5 예시(또는 `common/lib/main.dart`)처럼 구성합니다: `WindowPlacement`를
    만들어 `placeInitially`를 연결하고(`center: true`를 쓰던 자리는
    `center: placement == null`로 바꿉니다), `windowManager.show()`는 첫 프레임이
