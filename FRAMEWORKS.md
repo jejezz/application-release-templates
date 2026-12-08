@@ -25,7 +25,7 @@
 | 프레임워크 | 규약·템플릿 위치 | 상태 |
 |---|---|---|
 | Flutter | [`conventions/`](conventions/), [`common/`](common/), [`desktop/`](desktop/), [`mobile/`](mobile/), [`skills/`](skills/) | 사용 중 |
-| Avalonia | 아직 없음 (`avalonia/` 예정) | 첫 앱을 만들면서 검증한 뒤 일반화 |
+| Avalonia | [`avalonia/`](avalonia/) (로컬 릴리스 스크립트만), 나머지는 예정 | 첫 앱을 만들면서 검증한 뒤 일반화 |
 | Compose Multiplatform Desktop | [`compose/`](compose/) | **보류** — 이 기준 이전에 시작했고, 당분간 Compose로 개발하지 않음. 폴더는 참고용으로 유지 |
 
 Avalonia 앱도 정체성(이름·ID·저작권), 버전, 태그, 라이선스 같은

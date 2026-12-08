@@ -12,7 +12,7 @@
 # The checkout must be the tagged commit. If the release does not exist yet it
 # is created as a DRAFT: publish it once every OS has uploaded.
 #
-#   macOS    dist/<FileName>-<version>-macos-universal.dmg (signed, notarized)
+#   macOS    dist/<FileName>-<version>-macos-<MACOS_ARCH>.dmg (signed, notarized)
 #            needs: create-dmg, a "Developer ID Application" certificate in the
 #            keychain, and notarytool credentials stored once with
 #              xcrun notarytool store-credentials daylight-notary \
@@ -30,8 +30,36 @@
 
 set -euo pipefail
 
-# Same version as release-ci.yml (conventions/workflow.md §3). Bump it in a PR.
+# --- this app ---------------------------------------------------------------
+# An app changes only this block, so the rest stays the template's and can be
+# replaced by a newer copy of it.
+
+# Pinned (conventions/workflow.md §3; an app on the CI way pins the same
+# version in release-ci.yml). Bump it in a PR.
 FLUTTER_VERSION="3.47.1"
+# The OSes this app ships. Running on another one stops.
+PLATFORMS="macos windows linux"
+# The DMG's architecture: universal (Flutter's default), or arm64 when a native
+# dependency is Apple Silicon only (conventions/packaging.md §1).
+MACOS_ARCH=universal
+# The Linux .desktop entry. With MIME types the app is offered under "Open
+# with" and gets the files (%F).
+DESKTOP_CATEGORIES="Utility;"
+DESKTOP_MIME_TYPES=""
+# Extra `flutter build` arguments (dart-defines); app_before_build can add more.
+BUILD_ARGS=()
+
+# What else this machine needs, with need_command / need_brew / need_apt
+# (defined below). $TARGET_OS is macos, windows or linux.
+app_tools() { :; }
+# Runs in the Flutter app folder before `flutter build` (Rust, helper binaries).
+app_before_build() { :; }
+# Runs in the Flutter app folder after `flutter build`, before signing and
+# packaging. $BUNDLE is what gets packaged: the .app (macOS), the Release folder
+# (Windows) or the bundle folder (Linux); files copied into it ship.
+app_after_build() { :; }
+
+# --- end of this app --------------------------------------------------------
 
 die() { echo "error: $*" >&2; exit 1; }
 step() { printf '\n==> %s\n' "$*"; }
@@ -57,14 +85,17 @@ if [ ! -f pubspec.yaml ]; then
 fi
 # GUI apps start without a locale, which CocoaPods rejects.
 export LANG="${LANG:-en_US.UTF-8}"
+# Windows Python prints in the console code page (cp949) otherwise.
+export PYTHONUTF8=1
 
 case "$(uname -s)" in
-  Darwin) OS=macos ;;
-  MINGW* | MSYS* | CYGWIN*) OS=windows ;;
-  Linux) OS=linux ;;
+  Darwin) TARGET_OS=macos ;;
+  MINGW* | MSYS* | CYGWIN*) TARGET_OS=windows ;;
+  Linux) TARGET_OS=linux ;;
   *) die "unsupported OS" ;;
 esac
-[ -d "$APP/$OS" ] || die "this app has no $OS platform folder"
+case " $PLATFORMS " in *" $TARGET_OS "*) ;; *) die "this app ships for $PLATFORMS, not $TARGET_OS" ;; esac
+[ -d "$APP/$TARGET_OS" ] || die "this app has no $TARGET_OS platform folder"
 
 # --- what this machine needs ------------------------------------------------
 
@@ -75,10 +106,27 @@ item() {
   printf '[%s] %s%s\n' "$1" "$2" "${3:+ | $3}"
   if [ "$1" = missing ]; then MISSING=$((MISSING + 1)); fi
 }
+# For app_tools: need_command <command> [command that installs it]
+need_command() {
+  if command -v "$1" >/dev/null; then item ok "$1"; else item missing "$1" "${2:-}"; fi
+}
+# need_brew <formula>... (macOS), need_apt <package>... (Linux)
+need_brew() {
+  local f
+  for f in "$@"; do
+    if brew list --versions "$f" >/dev/null 2>&1; then item ok "$f"; else item missing "$f" "brew install $f"; fi
+  done
+}
+need_apt() {
+  local p
+  for p in "$@"; do
+    if dpkg -s "$p" >/dev/null 2>&1; then item ok "$p"; else item missing "$p" "sudo apt-get install -y $p"; fi
+  done
+}
 
 # $1 = yes when the package will be uploaded (needs gh).
 check_tools() {
-  case "$OS" in macos) GH_INSTALL="brew install gh" ;; linux) GH_INSTALL="sudo apt-get install -y gh" ;; *) GH_INSTALL="winget install GitHub.cli" ;; esac
+  case "$TARGET_OS" in macos) GH_INSTALL="brew install gh" ;; linux) GH_INSTALL="sudo apt-get install -y gh" ;; *) GH_INSTALL="winget install GitHub.cli" ;; esac
 
   if command -v flutter >/dev/null; then item ok flutter; else item missing flutter; fi
   if [ "$1" = yes ]; then
@@ -87,12 +135,16 @@ check_tools() {
     else item ok gh; fi
   fi
   if [ -f tool/readme/check_readme.py ]; then
-    PYTHON=$(command -v python3 || command -v python || true)
-    # Windows has a `python` stub that only opens the Store.
-    if [ -z "$PYTHON" ] || ! "$PYTHON" -c '' >/dev/null 2>&1; then PYTHON=; item warn python; fi
+    # Windows has `python3`/`python` stubs that only open the Store: take the
+    # first one that runs.
+    PYTHON=
+    for candidate in python3 python; do
+      if command -v "$candidate" >/dev/null && "$candidate" -c '' >/dev/null 2>&1; then PYTHON=$candidate; break; fi
+    done
+    [ -n "$PYTHON" ] || item warn python
   fi
 
-  if [ "$OS" = macos ]; then
+  if [ "$TARGET_OS" = macos ]; then
     if xcodebuild -version >/dev/null 2>&1; then item ok xcode
     else item missing xcode "sudo xcode-select -s /Applications/Xcode.app && sudo xcodebuild -license accept"; fi
     if [ -f "$APP"/macos/Podfile ]; then
@@ -105,7 +157,7 @@ check_tools() {
     NOTARY_PROFILE="${NOTARY_PROFILE:-daylight-notary}"
     if xcrun notarytool history --keychain-profile "$NOTARY_PROFILE" >/dev/null 2>&1; then item ok notary
     else item missing notary "xcrun notarytool store-credentials $NOTARY_PROFILE --apple-id <Apple ID> --team-id <Team ID>"; fi
-  elif [ "$OS" = linux ]; then
+  elif [ "$TARGET_OS" = linux ]; then
     if command -v clang >/dev/null && command -v cmake >/dev/null && command -v ninja >/dev/null \
       && pkg-config --exists gtk+-3.0 liblzma 2>/dev/null; then
       item ok linux-tools
@@ -130,6 +182,7 @@ check_tools() {
     fi
     if [ -n "${ISCC:-}" ]; then item ok inno-setup; else item missing inno-setup "winget install JRSoftware.InnoSetup"; fi
   fi
+  app_tools
 }
 
 if [ -n "$CHECK" ]; then
@@ -142,14 +195,20 @@ fi
 
 VERSION=$(grep -m1 '^version:' "$APP/pubspec.yaml" | tr -d '\r' | sed -E 's/^version:[[:space:]]*([^+[:space:]]+).*/\1/')
 [ -n "$VERSION" ] || die "no version in pubspec.yaml"
-DISPLAY_NAME=$(grep -m1 '^PRODUCT_NAME' "$APP/macos/Runner/Configs/AppInfo.xcconfig" | tr -d '\r' | sed -E 's/^PRODUCT_NAME[[:space:]]*=[[:space:]]*//')
-[ -n "$DISPLAY_NAME" ] || die "no PRODUCT_NAME in AppInfo.xcconfig"
+XCCONFIG="$APP/macos/Runner/Configs/AppInfo.xcconfig"
+if [ -f "$XCCONFIG" ]; then
+  DISPLAY_NAME=$(grep -m1 '^PRODUCT_NAME' "$XCCONFIG" | tr -d '\r' | sed -E 's/^PRODUCT_NAME[[:space:]]*=[[:space:]]*//')
+  [ -n "$DISPLAY_NAME" ] || die "no PRODUCT_NAME in AppInfo.xcconfig"
+  if [ -f "$APP/lib/app_identity.dart" ] && ! grep -qF "displayName = '$DISPLAY_NAME'" "$APP/lib/app_identity.dart"; then
+    die "lib/app_identity.dart displayName does not match PRODUCT_NAME \"$DISPLAY_NAME\""
+  fi
+else
+  # No macOS folder (a Windows-only app): lib/app_identity.dart is the source.
+  DISPLAY_NAME=$(grep -m1 "displayName = '" "$APP/lib/app_identity.dart" 2>/dev/null | tr -d '\r' | sed -E "s/.*displayName = '([^']*)'.*/\1/" || true)
+  [ -n "$DISPLAY_NAME" ] || die "no displayName in lib/app_identity.dart"
+fi
 FILE_NAME=$(printf '%s' "$DISPLAY_NAME" | tr -cd '[:alnum:]')
 case "$VERSION" in *-*) PRERELEASE=true ;; *) PRERELEASE=false ;; esac
-
-if [ -f "$APP/lib/app_identity.dart" ] && ! grep -qF "displayName = '$DISPLAY_NAME'" "$APP/lib/app_identity.dart"; then
-  die "lib/app_identity.dart displayName does not match PRODUCT_NAME \"$DISPLAY_NAME\""
-fi
 if [ -f Cargo.toml ]; then
   CARGO_VERSION=$(grep -m1 -E '^version[[:space:]]*=' Cargo.toml | tr -d '\r' | sed -E 's/.*"(.*)".*/\1/')
   [ "$CARGO_VERSION" = "$VERSION" ] || die "Cargo.toml version $CARGO_VERSION does not match pubspec.yaml version $VERSION"
@@ -205,13 +264,21 @@ fi
 
 # --- build and package ------------------------------------------------------
 
-step "Building $DISPLAY_NAME $VERSION for $OS"
-flutter build "$OS" --release "--dart-define=APP_VERSION=$VERSION"
+step "Building $DISPLAY_NAME $VERSION for $TARGET_OS"
+app_before_build
+flutter build "$TARGET_OS" --release "--dart-define=APP_VERSION=$VERSION" ${BUILD_ARGS[@]+"${BUILD_ARGS[@]}"}
 mkdir -p "$ROOT/dist"
 
-if [ "$OS" = macos ]; then
-  APP_PATH="build/macos/Build/Products/Release/$DISPLAY_NAME.app"
-  [ -d "$APP_PATH" ] || die "$APP_PATH was not built"
+case "$TARGET_OS" in
+  macos) BUNDLE="build/macos/Build/Products/Release/$DISPLAY_NAME.app" ;;
+  windows) BUNDLE=build/windows/x64/runner/Release ;;
+  linux) BUNDLE=build/linux/x64/release/bundle ;;
+esac
+[ -d "$BUNDLE" ] || die "$BUNDLE was not built"
+app_after_build
+
+if [ "$TARGET_OS" = macos ]; then
+  APP_PATH="$BUNDLE"
 
   step "Signing with $SIGN_IDENTITY"
   codesign --force --deep --options runtime --timestamp \
@@ -220,7 +287,7 @@ if [ "$OS" = macos ]; then
   codesign --verify --deep --strict "$APP_PATH"
 
   step "Packaging DMG"
-  ASSET="$ROOT/dist/$FILE_NAME-$VERSION-macos-universal.dmg"
+  ASSET="$ROOT/dist/$FILE_NAME-$VERSION-macos-$MACOS_ARCH.dmg"
   rm -f "$ASSET"
   # create-dmg can exit non-zero over warnings after writing a working DMG.
   create-dmg --volname "$DISPLAY_NAME" --window-size 500 300 --icon-size 100 \
@@ -231,7 +298,7 @@ if [ "$OS" = macos ]; then
   xcrun notarytool submit "$ASSET" --keychain-profile "$NOTARY_PROFILE" --wait
   # Fails when notarization was rejected: there is no ticket to staple.
   xcrun stapler staple "$ASSET"
-elif [ "$OS" = windows ]; then
+elif [ "$TARGET_OS" = windows ]; then
   BINARY_NAME=$(grep -oE 'set\(BINARY_NAME "[^"]+"\)' windows/CMakeLists.txt | sed -E 's/.*"(.*)".*/\1/' | tr -d '\r')
   [ -n "$BINARY_NAME" ] || die "no BINARY_NAME in windows/CMakeLists.txt"
 
@@ -261,12 +328,17 @@ else
   step "Packaging tarball"
   STAGE_ROOT=$(mktemp -d)
   STAGE="$STAGE_ROOT/$FILE_NAME"
-  cp -r build/linux/x64/release/bundle "$STAGE"
+  cp -r "$BUNDLE" "$STAGE"
   mkdir -p "$STAGE/share/icons/hicolor/512x512/apps" "$STAGE/share/applications"
   cp "$ICON" "$STAGE/share/icons/hicolor/512x512/apps/$APP_ID.png"
-  printf '%s\n' '[Desktop Entry]' 'Type=Application' "Name=$DISPLAY_NAME" \
-    "Exec=\"@INSTALL_DIR@/$BINARY_NAME\"" "Icon=$APP_ID" "StartupWMClass=$APP_ID" \
-    'Terminal=false' 'Categories=Utility;' > "$STAGE/share/applications/$APP_ID.desktop"
+  EXEC="\"@INSTALL_DIR@/$BINARY_NAME\""
+  [ -z "$DESKTOP_MIME_TYPES" ] || EXEC="$EXEC %F"
+  {
+    printf '%s\n' '[Desktop Entry]' 'Type=Application' "Name=$DISPLAY_NAME" \
+      "Exec=$EXEC" "Icon=$APP_ID" "StartupWMClass=$APP_ID" \
+      'Terminal=false' "Categories=$DESKTOP_CATEGORIES"
+    [ -z "$DESKTOP_MIME_TYPES" ] || printf 'MimeType=%s\n' "$DESKTOP_MIME_TYPES"
+  } > "$STAGE/share/applications/$APP_ID.desktop"
   sed -e "s|@FILE_NAME@|$FILE_NAME|g" -e "s|@APP_ID@|$APP_ID|g" linux/install.sh > "$STAGE/install.sh"
   chmod +x "$STAGE/install.sh"
   ASSET="$ROOT/dist/$FILE_NAME-$VERSION-linux-x64.tar.gz"

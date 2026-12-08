@@ -100,6 +100,10 @@ gh workflow run release-ci.yml --ref main
      - 로컬: `scripts/package.sh` → 저장소 루트 `scripts/` (실행 권한 유지).
        `.gitignore`에 `/dist/`를, `.gitattributes`에 `*.sh text eol=lf`를
        더합니다 (Windows에서 CRLF로 받으면 Git Bash가 실행하지 못합니다).
+       앱마다 다른 것(지원 OS, macOS 아키텍처, `.desktop` 분류·MIME,
+       dart-define, 추가 준비물, 빌드 앞뒤 단계)은 스크립트 위쪽 "this app"
+       블록에만 적습니다. 그래야 템플릿이 바뀌었을 때 그 블록만 남기고
+       통째로 바꿀 수 있습니다.
      - CI: `.github/workflows/release-ci.yml` → 저장소 루트
        `.github/workflows/`
    - `linux/install.sh` → 저장소 루트 `linux/`
@@ -157,6 +161,17 @@ build macos --release`가 만드는 애드혹(ad-hoc) 서명 그대로 DMG를 �
 공증·업로드는 세 OS 모두 아직 돌려 보지 않았습니다.** 처음 적용하는 앱에서
 프리릴리스 태그로 확인하고 결과를 여기에 적습니다. 아래 기록은 CI 방식
 (당시 파일 이름 `release.yml`) 쪽입니다.
+
+**"this app" 블록과 앱 18개 적용 (2026-12-08)**: CI를 쓰던 Flutter 데스크톱
+앱 18개를 로컬 방식으로 옮기면서, 앱마다 다른 것을 위쪽 블록(설정 + 훅
+`app_tools`/`app_before_build`/`app_after_build`)으로 모았습니다. Windows에서
+`scripts/package.sh`(업로드 없이)로 모든 앱의 설치 프로그램까지 만들어
+확인했습니다. 그 과정에서 두 가지를 고쳤습니다.
+- Git Bash가 내보내는 환경 변수 `OS=Windows_NT`를 스크립트의 `OS`가 덮어써
+  MSBuild(.NET NativeAOT)가 다른 OS로 판단했습니다 → 변수 이름을 `TARGET_OS`로.
+- Windows 파이썬이 콘솔 코드 페이지(cp949)로 출력해 `check_readme.py`가
+  `—`에서 멈췄습니다 → `PYTHONUTF8=1`.
+macOS·Linux 빌드와 실제 업로드는 아직입니다.
 
 **conventions-v1 개편 (2026-09-24)**: `check` 잡, 산출물 이름 규칙,
 프리릴리스, `SHA256SUMS.txt`, Linux `.desktop`·아이콘·`install.sh`,

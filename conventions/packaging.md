@@ -109,7 +109,13 @@ Rust 등 네이티브 코드 때문에 한 아키텍처만 빌드되면(allwinne
 이름과 형식은 위 1~4번을 따릅니다.
 
 - 앱마다 다른 로컬 릴리스 스크립트(`scripts/release.sh` 등)를 따로 두지
-  않습니다. 앱 고유의 빌드 단계(Rust 등)는 `package.sh`에 넣습니다.
+  않습니다. 앱 고유의 설정과 빌드 단계(Rust, 도우미 실행 파일, MIME 형식,
+  dart-define 등)는 `package.sh` 위쪽 "this app" 블록에만 넣습니다 (지원 OS
+  `PLATFORMS`, `MACOS_ARCH`, `DESKTOP_CATEGORIES`·`DESKTOP_MIME_TYPES`,
+  `BUILD_ARGS`, `app_tools`·`app_before_build`·`app_after_build`). 나머지는
+  템플릿과 같게 두어, 템플릿이 바뀌면 블록만 남기고 통째로 바꿉니다.
+- Avalonia 앱은 [`../avalonia/scripts/package.sh`](../avalonia/scripts/package.sh)를
+  씁니다. 규칙은 같습니다.
 - 템플릿의 패키징 단계를 고칠 때는 `package.sh`와 `release-ci.yml`을 함께
   고칩니다. 어느 방식을 골라도 산출물이 같아야 합니다.
 - 서명·공증 정보는 스크립트나 저장소에 적지 않고 키체인(macOS
