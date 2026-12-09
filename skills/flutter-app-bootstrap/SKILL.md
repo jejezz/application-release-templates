@@ -123,13 +123,15 @@ Assets:
 
 - Desktop: the release way follows the GitHub repository's visibility
   (`workflow.md`; check with `gh repo view --json visibility`): **public → CI**
-  (Actions are free and unlimited there; pushing a tag builds and publishes),
-  **private → local** (`scripts/package.sh`; private Actions minutes are
-  limited). Ask only if the repository does not exist yet.
+  (Actions are free and unlimited there; the workflow runs only by hand, and
+  publishes when run on a tag with `publish=true`), **private → local**
+  (`scripts/package.sh`; private Actions minutes are limited). Ask only if the
+  repository does not exist yet.
   Copy `$T/desktop/.github/release-notes-header.md`, `installer/windows/app.iss`,
-  `linux/install.sh`, plus ONE of: local → `scripts/package.sh` (add `/dist/` to
-  `.gitignore` and `*.sh text eol=lf` to `.gitattributes`); CI →
-  `.github/workflows/release-ci.yml`. Record the way in `CLAUDE.md`. In `app.iss` set `AppId` to a fresh GUID (`uuidgen`),
+  `linux/install.sh`, plus: public → `.github/workflows/release-ci.yml`;
+  private → `scripts/package.sh` (add `/dist/` to `.gitignore` and `*.sh text
+  eol=lf` to `.gitattributes`). Record the way in `CLAUDE.md`, together with the
+  line that releasing is the user's step (`conventions/README.md` step 10). In `app.iss` set `AppId` to a fresh GUID (`uuidgen`),
   `__REPOSITORY__` in `MyAppURL`, and `MyFirstReleaseYear` if not 2026 (the
   other `__APP_*__` values are local-compile fallbacks CI overrides). In
   `.github/release-notes-header.md` replace `__MIN_MACOS__` with
@@ -184,10 +186,11 @@ repository, pushing, and pushing the first tag are outward-facing: ask before
 each. Recommend the first tag soon — proving the whole pipeline before feature
 work is the point of this stage (`conventions/README.md` step 11):
 
-- desktop: `v0.1.0-rc.1` — local: then `scripts/package.sh --upload
-  v0.1.0-rc.1` on each OS and publish the pre-release; CI: the tag push builds
-  and publishes it. Only the README structure is checked for pre-release tags,
-  so the unfinished README is fine.
+- desktop: `v0.1.0-rc.1`, released by the user from Daylight Taskbench (CI: the
+  run with `publish=true`; local: `scripts/package.sh --upload v0.1.0-rc.1` on
+  each OS, then publish the pre-release). Tag or release it yourself only when
+  told to. Only the README structure is checked for pre-release tags, so the
+  unfinished README is fine.
 - mobile: `v0.1.0` to the internal test track (stores need numeric versions).
 
 Finish with a short Korean summary: what was created, the audit result,

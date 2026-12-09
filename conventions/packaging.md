@@ -104,7 +104,7 @@ Rust 등 네이티브 코드 때문에 한 아키텍처만 빌드되면(allwinne
 
 ### 6. 로컬 패키징 스크립트
 
-로컬 방식(비공개 저장소, [workflow.md](workflow.md))의 데스크톱 산출물은 `scripts/package.sh`
+로컬 방식(비공개 저장소의 기본, [workflow.md](workflow.md))의 데스크톱 산출물은 `scripts/package.sh`
 ([`../desktop/scripts/package.sh`](../desktop/scripts/package.sh))로 만듭니다.
 이름과 형식은 위 1~4번을 따릅니다.
 
@@ -118,5 +118,7 @@ Rust 등 네이티브 코드 때문에 한 아키텍처만 빌드되면(allwinne
   씁니다. 규칙은 같습니다.
 - 템플릿의 패키징 단계를 고칠 때는 `package.sh`와 `release-ci.yml`을 함께
   고칩니다. 어느 방식을 골라도 산출물이 같아야 합니다.
+- 업로드(`--upload`)와 게시는 사용자가 합니다. 에이전트는 시키지 않는 한
+  `--upload` 없는 빌드 확인까지만 합니다.
 - 서명·공증 정보는 스크립트나 저장소에 적지 않고 키체인(macOS
   `notarytool store-credentials`)에 둡니다.

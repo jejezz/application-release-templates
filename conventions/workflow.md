@@ -1,44 +1,63 @@
-# 릴리스 빌드 규칙 (로컬 패키징 또는 CI)
+# 릴리스 빌드 규칙 (CI 또는 로컬 패키징)
 
-## 원칙: 데스크톱 릴리스 방식은 저장소 공개 여부로 정한다
+## 누가 릴리스하나
 
-| 저장소 | 방식 | 이유 |
+**릴리스(버전 올림·태그·업로드·게시)는 사용자가 [Daylight
+Taskbench](https://github.com/jejezz/daylight-taskbench)에서 합니다.**
+에이전트(Claude 등)는 사용자가 시키지 않는 한 하지 않습니다. 에이전트가 하는
+일은 점검, 워크플로·스크립트 준비, 게시하지 않는 빌드 확인까지입니다.
+
+## 원칙: 데스크톱 릴리스의 기본 방식은 저장소 공개 여부로 정한다
+
+| 저장소 | 기본 방식 | 이유 |
 |---|---|---|
 | **공개(public)** | **CI** | 공개 저장소의 GitHub Actions는 무료이고 사용 시간 제한이 없다 |
 | **비공개(private)** | **로컬** | 비공개 저장소는 무료 사용 시간에 한도가 있다 (macOS 러너는 10배로 차감) |
 
-| | 로컬 | CI |
+| | CI | 로컬 |
 |---|---|---|
-| 복사하는 파일 | [`scripts/package.sh`](../desktop/scripts/package.sh) | [`.github/workflows/release-ci.yml`](../desktop/.github/workflows/release-ci.yml) |
-| 태그를 푸시하면 | 아무것도 공개되지 않음 | 빌드해서 게시 |
-| 필요한 것 | 지원하는 OS의 컴퓨터, 컴퓨터마다 서명 준비 | GitHub 시크릿 |
+| 복사하는 파일 | [`.github/workflows/release-ci.yml`](../desktop/.github/workflows/release-ci.yml) | [`scripts/package.sh`](../desktop/scripts/package.sh) |
+| 게시를 시작하는 것 | 태그에서 `publish=true`로 실행 | OS마다 `--upload` 후 초안 게시 |
+| 태그를 푸시하면 | 아무것도 공개되지 않음 | 아무것도 공개되지 않음 |
+| 필요한 것 | GitHub 시크릿 | 지원하는 OS의 컴퓨터, 컴퓨터마다 서명 준비 |
 
-공개 여부는 `gh repo view --json visibility`로 확인합니다. 저장소를 공개로
-바꾸거나 비공개로 돌리면 릴리스 방식도 함께 바꿉니다 (같은 커밋에서 한쪽
-파일을 지우고 다른 쪽을 들여옵니다).
+공개 여부는 `gh repo view --json visibility`로 확인합니다.
 
-**앱은 하나만 적용합니다.** 둘 다 있으면 태그를 푸시할 때 CI가 게시하면서
-로컬에서도 올리게 되므로, `package.sh --upload`와 점검 도구가 막습니다.
-적용한 방식은 앱의 `CLAUDE.md`에 적습니다.
+- 공개 저장소에는 `release-ci.yml`이, 비공개 저장소에는 `scripts/package.sh`가
+  **있어야** 합니다.
+- 다른 쪽 파일도 함께 둘 수 있습니다. 둘 다 저절로 돌지 않고, Daylight
+  Taskbench가 공개 여부에 맞는 쪽을 기본으로 고르며 사용자가 저장소별로 바꿀
+  수 있습니다. 두 파일이 다 있으면 패키징 단계를 함께 고칩니다.
+- 앱의 `CLAUDE.md`에 쓰는 방식을 적습니다.
+- 태그 push로 게시하는 데스크톱 워크플로는 쓰지 않습니다. `package.sh --upload`는
+  그런 워크플로가 있으면 멈춥니다.
 
-(2026-12-08에 로컬을 기본으로 정했다가, 2026-12-09에 공개 여부로 나누기로
-바꿨습니다. 아래 "현재 상태" 표는 그 전의 CI 방식 기록입니다.)
+(2026-12-08에 로컬을 기본으로 정했다가, 2026-12-09에 공개 여부로 나누고 CI를
+태그 push 대신 `publish` 입력으로 시작하도록 바꿨습니다. 아래 "현재 상태" 표는
+그 전의 CI 방식 기록입니다.)
+
+### CI 방식
+
+- 태그를 `main`에 푸시한 뒤, Daylight Taskbench가 그 태그에서 워크플로를
+  실행합니다. 같은 일을 하는 명령은 다음과 같습니다.
+  ```bash
+  gh workflow run release-ci.yml --ref vX.Y.Z -f publish=true
+  ```
+- 검사·빌드·게시를 한 번에 합니다.
+- `publish` 없이(또는 브랜치에서) 실행하면 빌드 확인이며 게시하지 않습니다.
+- Daylight Taskbench는 `publish` 입력을 보고 CI 릴리스 워크플로로 인식하므로
+  입력 이름을 바꾸지 않습니다.
 
 ### 로컬 방식
 
 - OS마다 그 컴퓨터에서 `scripts/package.sh --upload vX.Y.Z`를 실행해 같은
-  GitHub Release에 올립니다.
+  GitHub Release에 올립니다 (Daylight Taskbench의 버튼이 같은 일을 합니다).
 - 릴리스는 **초안**으로 만들고, 지원하는 OS를 모두 올린 뒤 게시합니다.
   일부 OS 자산만 붙은 릴리스가 공개되지 않게 하기 위해서입니다 (앱의
   업데이트 확인에 잡힙니다).
 - 스크립트는 아래 검사 잡과 같은 항목을 빌드 전에 확인하고, 체크아웃이
   태그와 다르면 멈춥니다.
 - `SHA256SUMS.txt`는 하나이고, 각 OS는 자기 줄만 갱신합니다.
-
-### CI 방식
-
-- `release-ci.yml`이 태그 푸시로 검사·빌드·게시를 한 번에 합니다.
-- 수동 실행(`workflow_dispatch`)은 빌드 검증이며 게시하지 않습니다.
 
 모바일(TestFlight / Play)은 이 선택의 대상이 아니며 태그로 CI가 올립니다.
 
@@ -62,9 +81,9 @@
 
 ### 1. 트리거
 
-- 데스크톱(`release-ci.yml`)은 `push: tags: ["v*.*.*"]`와
-  `workflow_dispatch`(게시하지 않는 빌드 검증, [tagging.md](tagging.md) §3)를
-  씁니다.
+- 데스크톱(`release-ci.yml`)은 `workflow_dispatch`만 씁니다. boolean 입력
+  `publish`(기본 `false`)가 켜져 있고 태그에서 실행했을 때만 게시합니다
+  ([tagging.md](tagging.md) §3). `push: tags`는 두지 않습니다.
 - 모바일은 `push: tags: ["v*.*.*"]`로 트리거하고, `workflow_dispatch`(build
   number 덮어쓰기용)를 허용합니다.
 
@@ -72,7 +91,7 @@
 
 ```
 check ──┬─ build-macos ───┐
-        ├─ build-windows ─┼─ release (태그 푸시일 때만: SHA256SUMS + gh release create)
+        ├─ build-windows ─┼─ release (태그 + publish=true일 때만: SHA256SUMS + gh release create)
         └─ build-linux ───┘
 ```
 

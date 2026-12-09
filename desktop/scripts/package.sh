@@ -5,6 +5,10 @@
 # Bash), a Linux machine. From jejezz/application-release-templates desktop/ @
 # conventions-v1 (conventions/workflow.md).
 #
+# This is the local way to release, the default for a private repository (a
+# public one defaults to CI). Releasing is the user's step, from Daylight
+# Taskbench: an agent runs --upload only when told to.
+#
 #   scripts/package.sh                    build into dist/ only (build check)
 #   scripts/package.sh --upload vX.Y.Z    build, then upload to release vX.Y.Z
 #   scripts/package.sh --check            list what this machine is missing
@@ -25,8 +29,9 @@
 # A Flutter app in a subfolder (gui/ beside a Rust crate) is found by its
 # pubspec.yaml; installer/windows/app.iss needs the same path edits as for CI.
 #
-# The other way to release is CI (.github/workflows/release-ci.yml, runs on tag
-# push). An app uses one of the two; --upload refuses when the CI one is there.
+# The other way to release is CI (.github/workflows/release-ci.yml, started by
+# hand with publish=true). Both may be present; --upload refuses only next to an
+# old workflow that publishes on tag push.
 
 set -euo pipefail
 
@@ -229,7 +234,7 @@ if [ -n "$TAG" ]; then
   [ -z "$(git status --porcelain --untracked-files=no)" ] || die "tracked files have uncommitted changes"
   for workflow in .github/workflows/release-ci.yml .github/workflows/release.yml; do
     if [ -f "$workflow" ] && grep -A1 -E '^[[:space:]]+push:' "$workflow" | grep -qE '^[[:space:]]+tags:'; then
-      die "$workflow releases on tag push — use CI, or delete that file to release locally (conventions/workflow.md)"
+      die "$workflow releases on tag push — replace it with release-ci.yml (publish input) or delete it (conventions/workflow.md)"
     fi
   done
   [ -n "$(git ls-remote --tags origin "refs/tags/$TAG")" ] || die "tag $TAG is not pushed to origin"

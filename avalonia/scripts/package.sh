@@ -179,7 +179,7 @@ if [ -n "$TAG" ]; then
   [ -z "$(git status --porcelain --untracked-files=no)" ] || die "tracked files have uncommitted changes"
   for workflow in .github/workflows/release-ci.yml .github/workflows/release.yml; do
     if [ -f "$workflow" ] && grep -A1 -E '^[[:space:]]+push:' "$workflow" | grep -qE '^[[:space:]]+tags:'; then
-      die "$workflow releases on tag push — use CI, or delete that file to release locally (conventions/workflow.md)"
+      die "$workflow releases on tag push — give it a publish input instead of the tag trigger, or delete it (conventions/workflow.md)"
     fi
   done
   [ -n "$(git ls-remote --tags origin "refs/tags/$TAG")" ] || die "tag $TAG is not pushed to origin"

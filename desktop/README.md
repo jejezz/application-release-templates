@@ -2,7 +2,8 @@
 
 macOS/Windows/Linux용 Flutter 데스크톱 앱의 설치 파일을 만들어 GitHub
 Release에 올리는 구성입니다. 공개 저장소는 **CI**, 비공개 저장소는 **로컬
-패키징**을 씁니다 ([규칙](../conventions/workflow.md)). macOS는 Developer ID 서명 + 공증까지
+패키징**이 기본입니다 ([규칙](../conventions/workflow.md)). 릴리스는 사용자가
+Daylight Taskbench에서 하며, 에이전트는 시키지 않는 한 하지 않습니다. macOS는 Developer ID 서명 + 공증까지
 포함합니다 — [portside-flutter](https://github.com/jejezz/portside-flutter)
 저장소에서 실제로 검증한 뒤 이 템플릿으로 일반화했습니다.
 
@@ -13,7 +14,7 @@ Release에 올리는 구성입니다. 공개 저장소는 **CI**, 비공개 저�
 | 것 | 위치 |
 |---|---|
 | 로컬 방식: 패키징·업로드 스크립트 | [`scripts/package.sh`](scripts/package.sh) |
-| CI 방식: 태그로 도는 워크플로 | [`.github/workflows/release-ci.yml`](.github/workflows/release-ci.yml) |
+| CI 방식: `publish` 입력으로 게시하는 워크플로 | [`.github/workflows/release-ci.yml`](.github/workflows/release-ci.yml) |
 | 릴리스 노트 머리말 | [`.github/release-notes-header.md`](.github/release-notes-header.md) |
 | Windows Inno Setup 스크립트 | [`installer/windows/app.iss`](installer/windows/app.iss) |
 | Linux 설치 스크립트 | [`linux/install.sh`](linux/install.sh) |
@@ -55,8 +56,17 @@ scripts/package.sh --check
 
 ## CI 방식 (공개 저장소)
 
-태그(`vX.Y.Z`, `vX.Y.Z-rc.N`)를 푸시하면 GitHub Actions가 빌드해서
-게시합니다. 빌드만 확인하려면 수동으로 실행합니다 (게시하지 않습니다).
+태그(`vX.Y.Z`, `vX.Y.Z-rc.N`)를 `main`에 푸시한 뒤, 그 태그에서
+`publish=true`로 실행하면 GitHub Actions가 빌드해서 게시합니다. 태그 푸시만으로는
+아무것도 돌지 않습니다. [Daylight
+Taskbench](https://github.com/jejezz/daylight-taskbench)의 릴리스 흐름이 같은
+일을 버튼으로 합니다.
+
+```bash
+gh workflow run release-ci.yml --ref v1.4.2 -f publish=true
+```
+
+빌드만 확인하려면 `publish` 없이 실행합니다 (게시하지 않습니다).
 
 ```bash
 gh workflow run release-ci.yml --ref main
@@ -79,9 +89,8 @@ gh workflow run release-ci.yml --ref main
    - 노트: 머리말 + 자동 생성 노트
    - 프리릴리스 태그면 `--prerelease`로 만듭니다.
 
-하나라도 실패하면 릴리스가 만들어지지 않습니다. 수동 실행
-(`workflow_dispatch`)은 1~2단계만 도는 빌드 확인용이고 릴리스를 만들지
-않습니다.
+하나라도 실패하면 릴리스가 만들어지지 않습니다. `publish=true`가 아니거나
+브랜치에서 실행하면 1~2단계만 도는 빌드 확인이고 릴리스를 만들지 않습니다.
 
 산출물 이름 ([packaging.md](../conventions/packaging.md) §1):
 `DoveZip-1.4.2-macos-universal.dmg`, `DoveZip-1.4.2-windows-x64-setup.exe`,
@@ -96,7 +105,7 @@ gh workflow run release-ci.yml --ref main
 2. 이 폴더의 내용을 새 앱 저장소의 같은 경로에 복사합니다.
    - `.github/release-notes-header.md` → 저장소 루트 `.github/`
    - `installer/windows/app.iss` → 저장소 루트 `installer/windows/`
-   - **저장소 공개 여부에 맞는 방식 하나만**:
+   - **저장소 공개 여부에 맞는 방식** (다른 쪽은 선택):
      - 로컬(비공개): `scripts/package.sh` → 저장소 루트 `scripts/` (실행 권한 유지).
        `.gitignore`에 `/dist/`를, `.gitattributes`에 `*.sh text eol=lf`를
        더합니다 (Windows에서 CRLF로 받으면 Git Bash가 실행하지 못합니다).
@@ -180,6 +189,11 @@ Inno Setup 한/영 설치 화면을 더했습니다. 아래 두 가지는 빈 Fl
 - `check` 잡의 스크립트: 태그 불일치, `Cargo.toml` 불일치, 표시 이름
   불일치, 프리릴리스 판별, 번역 누락 검출
 - Linux 패키징 단계와 `install.sh`: 설치와 제거
+
+**`publish` 입력 방식 (2026-12-09)**: 태그 push 트리거를 없애고 태그에서
+`publish=true`로 실행할 때만 게시하도록 바꿨습니다. Daylight Taskbench의
+`detectReleaseWorkflows`가 이 파일을 CI 릴리스 워크플로로 인식하는 것은
+확인했지만, **GitHub 러너에서 이 방식의 게시는 아직 돌려 보지 않았습니다.**
 
 **GitHub 러너에서 태그 릴리스를 끝까지 돌려 본 것은 아직입니다.** 이
 템플릿을 처음 적용하는 앱에서 `v0.1.0`으로 확인하고, 결과를 여기에

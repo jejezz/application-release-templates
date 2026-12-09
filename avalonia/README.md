@@ -8,7 +8,8 @@ Avalonia(.NET NativeAOT) 앱의 설치 파일을 각 OS에서 만들어 GitHub R
 daylight-commander-avalonia, daylight-compare-avalonia, jacksbean-avalonia의
 CI 워크플로(`release.yml`)를 로컬로 옮기면서 만들었습니다 (2026-12-08).
 
-비공개 저장소의 Avalonia 앱에 씁니다. 공개 저장소는 CI 워크플로를 씁니다
+비공개 저장소의 Avalonia 앱에 씁니다. 공개 저장소는 `publish` 입력으로 게시하는
+CI 워크플로가 기본입니다
 ([workflow.md](../conventions/workflow.md)) — 위 세 앱은 공개 저장소라서
 2026-12-09에 CI로 되돌렸습니다.
 

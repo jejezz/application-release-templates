@@ -102,15 +102,48 @@ class Audit:
         self.platforms = [p for p in ('macos', 'windows', 'linux', 'ios', 'android') if (root / p).is_dir()]
         self.desktop = [p for p in self.platforms if p in ('macos', 'windows', 'linux')]
         self.mobile = [p for p in self.platforms if p in ('ios', 'android')]
-        # The CI way is release-ci.yml; release.yml is its old name.
-        rel = (self.read('.github/workflows/release-ci.yml', repo=True)
-               or self.read('.github/workflows/release.yml', repo=True))
+        # The CI way is release-ci.yml; release.yml is its old name (and a manual
+        # build check in some apps). The one that releases wins.
+        self.ci_name, rel = 'release.yml', ''
+        for name in ('release-ci.yml', 'release.yml'):
+            text = self.read(f'.github/workflows/{name}', repo=True)
+            if text and (not rel or (self.releases(text) and not self.releases(rel))):
+                self.ci_name, rel = name, text
         # Does the app already release the conventions-v1 way? Several checks
         # only break a release under it.
         self.local = (self.repo / 'scripts/package.sh').is_file()
         self.modern = self.local or (bool(re.search(r'^\s{2}check:\s*$', rel, re.M)) and 'macos-universal.dmg' in rel)
-        # A desktop workflow that publishes on tag push.
-        self.tag_triggered = bool(re.search(r'^\s+push:\s*\n\s+tags:', rel, re.M))
+        # A desktop workflow that publishes when run with `publish=true`, and
+        # the old kind that publishes on tag push.
+        self.publish_input = self.has_publish_input(rel)
+        self.tag_triggered = self.has_tag_trigger(rel)
+
+    @staticmethod
+    def has_tag_trigger(yaml: str) -> bool:
+        return bool(re.search(r'^\s+push:\s*\n\s+tags:', yaml, re.M))
+
+    @staticmethod
+    def has_publish_input(yaml: str) -> bool:
+        """A `publish` key under `workflow_dispatch:` — the same test as Daylight
+        Taskbench's hasPublishInput."""
+        indent = None
+        for line in yaml.splitlines():
+            t = line.strip()
+            if not t or t.startswith('#'):
+                continue
+            i = len(line) - len(line.lstrip())
+            if indent is None:
+                if t.startswith('workflow_dispatch:'):
+                    indent = i
+            elif i <= indent:
+                return False
+            elif t.startswith('publish:'):
+                return True
+        return False
+
+    @classmethod
+    def releases(cls, yaml: str) -> bool:
+        return cls.has_publish_input(yaml) or cls.has_tag_trigger(yaml)
 
     # -- helpers -----------------------------------------------------------
     def read(self, rel: str, repo: bool = False) -> str:
@@ -323,34 +356,48 @@ class Audit:
         wf = self.repo / '.github/workflows'
         files = {p.name: p.read_text(encoding='utf-8', errors='replace') for p in wf.glob('*.y*ml')} if wf.is_dir() else {}
         if self.desktop:
-            name = 'release-ci.yml' if 'release-ci.yml' in files else 'release.yml'
+            name = self.ci_name
             rel = files.get(name, '')
-            # One way to release: local (package.sh) or CI (tag-triggered workflow).
+            ci = self.publish_input or self.tag_triggered
+            # CI (release-ci.yml, publish input) and local (package.sh) may both be
+            # present — neither starts by itself. A tag-triggered workflow is the
+            # old CI way.
             if self.local and self.tag_triggered:
                 self.add('workflow.release-way', a, 'fail',
-                         f'both ways present: {name} releases on tag push next to scripts/package.sh',
-                         'keep one: delete the workflow (local) or scripts/package.sh (CI)', doc, blocks=True)
-            elif self.local:
-                self.add('workflow.release-way', a, 'pass', 'local packaging (scripts/package.sh)')
+                         f'{name} releases on tag push next to scripts/package.sh — releases twice',
+                         'use the publish input instead of push: tags (release-ci.yml), or delete the workflow', doc, blocks=True)
             elif self.tag_triggered:
-                self.add('workflow.release-way', a, 'pass', f'CI ({name} runs on tag push)')
+                self.add('workflow.release-way', a, 'fail',
+                         f'{name} publishes on tag push; Daylight Taskbench expects the publish input',
+                         'replace `push: tags` with the workflow_dispatch publish input (desktop/.github/workflows/release-ci.yml)', doc)
+            elif ci or self.local:
+                ways = ([f'CI ({name}, publish input)'] if self.publish_input else []) + (
+                    ['local (scripts/package.sh)'] if self.local else [])
+                self.add('workflow.release-way', a, 'pass', ' + '.join(ways))
             else:
-                self.add('workflow.release-way', a, 'fail', 'no way to release: no scripts/package.sh and no tag-triggered workflow',
-                         'copy desktop/scripts/package.sh (local) or desktop/.github/workflows/release-ci.yml (CI)', doc, blocks=True)
-            # The way follows the repository's visibility: public → CI (free, unlimited
-            # Actions), private → local (private Actions minutes are limited).
+                self.add('workflow.release-way', a, 'fail',
+                         'no way to release: no scripts/package.sh and no workflow with a publish input',
+                         'public: copy desktop/.github/workflows/release-ci.yml · private: copy desktop/scripts/package.sh', doc, blocks=True)
+            # The default follows the repository's visibility: public → CI (free,
+            # unlimited Actions), private → local (private minutes are limited).
             vis = self.visibility()
-            if vis and (self.local or self.tag_triggered) and not (self.local and self.tag_triggered):
-                want_local = vis == 'PRIVATE'
-                if want_local != self.local:
-                    self.add('workflow.release-way-visibility', a, 'fail',
-                             f'{vis.lower()} repository released the {"local" if self.local else "CI"} way',
-                             'private → scripts/package.sh, public → release-ci.yml', doc)
+            if vis and (self.local or ci):
+                public = vis != 'PRIVATE'
+                if public and not ci:
+                    self.add('workflow.release-way-visibility', a, 'fail', f'{vis.lower()} repository without a CI release workflow',
+                             'copy desktop/.github/workflows/release-ci.yml', doc)
+                elif not public and not self.local:
+                    self.add('workflow.release-way-visibility', a, 'fail', f'{vis.lower()} repository without scripts/package.sh',
+                             'copy desktop/scripts/package.sh', doc)
                 else:
-                    self.add('workflow.release-way-visibility', a, 'pass', f'{vis.lower()} repository, matching way')
-            if name == 'release.yml' and rel and self.tag_triggered and not self.local:
+                    self.add('workflow.release-way-visibility', a, 'pass',
+                             f'{vis.lower()} repository, {"CI" if public else "local"} by default')
+            if name == 'release.yml' and rel and ci:
                 self.add('workflow.name', a, 'warn', 'the CI workflow is still named release.yml',
                          'git mv it to release-ci.yml', doc)
+            # A private app's manual build-check workflow is not held to the template.
+            if not (ci or not self.local):
+                rel = ''
             if rel:
                 checks = {
                     'check job (tag/pubspec/l10n)': re.search(r'^\s{2}check:\s*$', rel, re.M),
@@ -431,7 +478,7 @@ class Audit:
                      blocks=self.modern, upgrade=True)
         if self.exists('scripts/release.sh', repo=True):
             self.add('packaging.no-local-release', a, 'warn', 'scripts/release.sh (local release script)',
-                     'release through CI; keep local scripts as dev builds only', doc)
+                     'release with scripts/package.sh or release-ci.yml; keep other scripts as dev builds only', doc)
 
     def about(self) -> None:
         a, doc = 'about', 'about-dialog.md'
@@ -692,9 +739,11 @@ class Audit:
         a = 'release'
         wf = self.repo / '.github/workflows'
         used = set()
+        # With local packaging the desktop workflow, and its secrets, are optional
+        # unless the repository releases through CI by default (public).
+        ci_optional = self.local and not self.tag_triggered and not (self.publish_input and self.visibility() == 'PUBLIC')
         for p in wf.glob('*.y*ml') if wf.is_dir() else []:
-            # With local packaging the desktop workflow, and its secrets, are optional.
-            if p.name in ('release-ci.yml', 'release.yml') and self.local and not self.tag_triggered:
+            if p.name in ('release-ci.yml', 'release.yml') and ci_optional:
                 continue
             used |= set(re.findall(r'secrets\.([A-Z0-9_]+)', p.read_text(encoding='utf-8', errors='replace')))
         used.discard('GITHUB_TOKEN')

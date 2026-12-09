@@ -1,20 +1,24 @@
 ---
 name: flutter-app-release-check
-description: Pre-release go/no-go check for a Flutter app that follows jejezz/application-release-templates — the "앱 릴리즈 직전 단계 확인". Verifies version bump vs last tag, unpushed work, tag/pubspec match, packaging script and workflow, installers, translations, README, tests and GitHub secrets, proposes the next version from the actual changes, then guides bump → PR → tag → local packaging. Use this whenever the user is about to ship or tag ("릴리즈 해도 돼?", "배포 전에 확인해줘", "v1.2.0 태그 달자", "release 준비", "버전 올리고 배포", "ready to release?", "cut a release") — even if they only say they want to bump the version or push a tag.
+description: Pre-release go/no-go check for a Flutter app that follows jejezz/application-release-templates — the "앱 릴리즈 직전 단계 확인". Verifies version bump vs last tag, unpushed work, tag/pubspec match, packaging script and workflow, installers, translations, README, tests and GitHub secrets, proposes the next version from the actual changes, then hands the release itself (bump, tag, upload, publish) to the user in Daylight Taskbench. Use this whenever the user is about to ship or tag ("릴리즈 해도 돼?", "배포 전에 확인해줘", "v1.2.0 태그 달자", "release 준비", "버전 올리고 배포", "ready to release?", "cut a release") — even if they only say they want to bump the version or push a tag.
 ---
 
 # Release check (앱 릴리즈 직전 단계 확인)
 
-A desktop app releases one of two ways (`workflow.md`): **local**
-(`scripts/package.sh --upload` once per OS into a draft release) or **CI**
-(`release-ci.yml`: pushing the tag builds and publishes). Check which the app
-has before anything else. A mobile tag triggers CI that uploads to TestFlight /
-Play. A
-bad release is expensive: published
-assets can't be quietly replaced and tags must not be moved
-(`conventions/tagging.md` §2). This skill finds what would make the release
-fail or ship wrong **before** the tag, then walks the user through
-bump → merge → tag.
+**The user releases, from Daylight Taskbench** (`workflow.md` "누가
+릴리스하나"): version bump, tag, upload and publish are theirs. Do one of those
+only when the user tells you to in so many words; "릴리즈 해도 돼?" asks for the
+check, not the release.
+
+A desktop app releases one of two ways (`workflow.md`): **CI** — the default
+for a public repository (`release-ci.yml` run on the tag with `publish=true`;
+pushing the tag alone publishes nothing) — or **local**, the default for a
+private one (`scripts/package.sh --upload` once per OS into a draft release).
+Check which the app has before anything else. A mobile tag triggers CI that
+uploads to TestFlight / Play. A bad release is expensive: published assets
+can't be quietly replaced and tags must not be moved (`conventions/tagging.md`
+§2). This skill finds what would make the release fail or ship wrong **before**
+the tag.
 
 ## 0. Find the conventions and the app
 
@@ -103,7 +107,11 @@ Verdict first, then evidence. Keep "passing" to one line.
 analyze · test 289 · 번역 · README · 시크릿 6/6 · 최근 CI 성공
 ```
 
-## 4. Fix and ship
+## 4. Fix and hand over
+
+Fix what blocks the release, then stop and tell the user it is ready to release
+from Daylight Taskbench (verdict, next version). The bump, tag, upload and
+publish commands below are for when the user told you to run them.
 
 - Offer to fix blocking items that are local and mechanical: missing
   translations, README TODOs, a copied template file. Never change a released
@@ -114,7 +122,7 @@ analyze · test 289 · 번역 · README · 시크릿 6/6 · 최근 CI 성공
   git switch -c release/v1.4.0          # takes the local commits along
   git branch -f main origin/main
   ```
-- **Bump** on the release branch:
+- **Bump** (only when told to) on the release branch:
   ```bash
   git switch -c release/v1.4.0          # if not already on it
   scripts/bump-version.sh minor         # commits "chore(release): v1.4.0"
@@ -124,11 +132,12 @@ analyze · test 289 · 번역 · README · 시크릿 6/6 · 최근 CI 성공
 - Pushing the branch and opening the PR are outward-facing: ask first.
 - Desktop apps can prove the build before tagging: `scripts/package.sh` (no
   `--upload`) on this machine, or for the CI way `gh workflow run
-  release-ci.yml --ref release/v1.4.0` (every platform, never publishes).
+  release-ci.yml --ref release/v1.4.0` (every platform; without `publish=true` it
+  never publishes).
   Offer it when the packaging steps, native dependencies or Flutter version
   changed since the last release; ask before running the workflow (private
   repositories pay for it).
-- After the PR merges, tag `main`:
+- Only when told to tag: after the PR merges, tag `main`:
   ```bash
   git switch main && git pull --ff-only
   git tag -a v1.4.0 -m "<Display Name> 1.4.0"
@@ -138,10 +147,12 @@ analyze · test 289 · 번역 · README · 시크릿 6/6 · 최근 CI 성공
   had other commits), reset to `origin/main` after confirming nothing local
   is lost. A pushed tag must not be moved (and on mobile it uploads to the
   store): get an explicit "yes" for this exact tag right before pushing.
-- Local way: after the tag, run `scripts/package.sh --upload v1.4.0` on this
+- Local way, only when told to: after the tag, run `scripts/package.sh --upload
+  v1.4.0` on this
   machine and tell the user to run it on the other OSes (or use Daylight
   Taskbench there). Publishing the draft (`gh release edit v1.4.0
   --draft=false`) makes the release public: ask first, after checking that
   every OS's asset is attached, then report the release URL.
-- CI way: **pushing the tag publishes** — say so when asking for the "yes",
-  then `gh run watch` and report the release URL.
+- CI way, only when told to: after the tag, `gh workflow run release-ci.yml
+  --ref v1.4.0 -f publish=true`. **That run publishes** — say so when asking for
+  the "yes", then `gh run watch` and report the release URL.

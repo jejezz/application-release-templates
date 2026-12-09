@@ -19,7 +19,8 @@ git clone https://github.com/jejezz/application-release-templates ~/FlutterProje
 ~/FlutterProject/application-release-templates/tools/install_skills.sh
 ```
 
-`~/.claude/skills/<스킬>`이 이 저장소의 `skills/<스킬>`을 가리키는 링크가 됩니다.
+`~/.claude/skills/<스킬>`이 이 저장소의 `skills/<스킬>`을 가리키는 링크가 됩니다
+(Windows는 Git Bash에서 실행하며 디렉터리 정션을 만듭니다).
 스킬은 실행할 때마다 이 저장소를 `git pull --ff-only`로 갱신하므로, 규약이나
 템플릿을 고치면 모든 앱에서 바로 반영됩니다. 제거는 `install_skills.sh --remove`.
 
@@ -34,7 +35,7 @@ git clone https://github.com/jejezz/application-release-templates ~/FlutterProje
 | 워크플로·설치 프로그램 | 복사, GUID 발급 | 🛑 판정, 시크릿, 최근 CI | 템플릿으로 교체, 앱 고유 단계 유지 |
 | README | **구조만** (기능·동작 방식·스크린샷은 TODO로 남김) | 완성 필수 (프리릴리스 태그는 구조만) | 교체, 기존 개발 문서는 옮김 |
 | CLAUDE.md | 만듦 | — | 적용 버전·미적용 영역 기록 |
-| push · PR · 태그 | 매번 확인. 첫 태그는 데스크톱 `v0.1.0-rc.1` | 매번 확인, 태그는 이름까지 재확인 | 매번 확인, 태그 안 함 |
+| push · PR · 태그 | 매번 확인. 첫 태그는 데스크톱 `v0.1.0-rc.1` (태그·게시는 사용자가) | 매번 확인. 릴리스는 사용자가 Daylight Taskbench에서, 시킬 때만 대신 | 매번 확인, 태그 안 함 |
 | 앱 기능 코드 | 안 씀 | 안 씀 | 안 씀 |
 
 ## 단계별 점검 항목

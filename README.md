@@ -19,7 +19,7 @@
 | 템플릿 | 대상 | 배포 방식 |
 |---|---|---|
 | [`mobile/`](mobile/) | iOS, Android | Fastlane으로 TestFlight / Play 내부 테스트 트랙에 업로드 |
-| [`desktop/`](desktop/) | macOS, Windows, Linux | OS마다 로컬에서 패키지를 만들어 GitHub Release에 첨부, GitHub Actions는 선택 (macOS는 Developer ID 서명 + 공증 포함) |
+| [`desktop/`](desktop/) | macOS, Windows, Linux | GitHub Release에 첨부 — 공개 저장소는 GitHub Actions, 비공개는 OS마다 로컬 패키징 (macOS는 Developer ID 서명 + 공증 포함) |
 | [`skills/`](skills/) | Claude Code | 규약 적용을 단계별로 처리하는 스킬 3개(새 앱 준비, 릴리스 직전 확인, 기존 앱 정비)와 설치 방법 |
 | [`common/`](common/) | 모든 앱 | 정보 창, `app_identity.dart`, 아이콘 생성 스크립트, 버전 올림 스크립트 등 플랫폼과 무관한 공통 파일 |
 
