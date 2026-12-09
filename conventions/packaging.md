@@ -104,7 +104,7 @@ Rust 등 네이티브 코드 때문에 한 아키텍처만 빌드되면(allwinne
 
 ### 6. 로컬 패키징 스크립트
 
-로컬 방식([workflow.md](workflow.md))의 데스크톱 산출물은 `scripts/package.sh`
+로컬 방식(비공개 저장소, [workflow.md](workflow.md))의 데스크톱 산출물은 `scripts/package.sh`
 ([`../desktop/scripts/package.sh`](../desktop/scripts/package.sh))로 만듭니다.
 이름과 형식은 위 1~4번을 따릅니다.
 

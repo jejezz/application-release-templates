@@ -1,8 +1,8 @@
 # Flutter 데스크톱 릴리스 워크플로 템플릿
 
 macOS/Windows/Linux용 Flutter 데스크톱 앱의 설치 파일을 만들어 GitHub
-Release에 올리는 구성입니다. **로컬 패키징**(기본 권장)과 **CI** 중 하나를
-고릅니다 ([비교](../conventions/workflow.md)). macOS는 Developer ID 서명 + 공증까지
+Release에 올리는 구성입니다. 공개 저장소는 **CI**, 비공개 저장소는 **로컬
+패키징**을 씁니다 ([규칙](../conventions/workflow.md)). macOS는 Developer ID 서명 + 공증까지
 포함합니다 — [portside-flutter](https://github.com/jejezz/portside-flutter)
 저장소에서 실제로 검증한 뒤 이 템플릿으로 일반화했습니다.
 
@@ -18,7 +18,7 @@ Release에 올리는 구성입니다. **로컬 패키징**(기본 권장)과 **C
 | Windows Inno Setup 스크립트 | [`installer/windows/app.iss`](installer/windows/app.iss) |
 | Linux 설치 스크립트 | [`linux/install.sh`](linux/install.sh) |
 
-## 로컬 방식 (기본 권장)
+## 로컬 방식 (비공개 저장소)
 
 태그를 `main`에 푸시한 뒤, 앱이 지원하는 OS마다 태그와 같은 커밋에서
 실행합니다 (Windows는 Git Bash).
@@ -53,7 +53,7 @@ scripts/package.sh --check
 | Windows | Git for Windows, Visual Studio(C++를 사용한 데스크톱 개발), Inno Setup 6 |
 | Linux | `clang cmake ninja-build pkg-config libgtk-3-dev liblzma-dev` |
 
-## CI 방식
+## CI 방식 (공개 저장소)
 
 태그(`vX.Y.Z`, `vX.Y.Z-rc.N`)를 푸시하면 GitHub Actions가 빌드해서
 게시합니다. 빌드만 확인하려면 수동으로 실행합니다 (게시하지 않습니다).
@@ -96,15 +96,15 @@ gh workflow run release-ci.yml --ref main
 2. 이 폴더의 내용을 새 앱 저장소의 같은 경로에 복사합니다.
    - `.github/release-notes-header.md` → 저장소 루트 `.github/`
    - `installer/windows/app.iss` → 저장소 루트 `installer/windows/`
-   - **고른 방식 하나만**:
-     - 로컬: `scripts/package.sh` → 저장소 루트 `scripts/` (실행 권한 유지).
+   - **저장소 공개 여부에 맞는 방식 하나만**:
+     - 로컬(비공개): `scripts/package.sh` → 저장소 루트 `scripts/` (실행 권한 유지).
        `.gitignore`에 `/dist/`를, `.gitattributes`에 `*.sh text eol=lf`를
        더합니다 (Windows에서 CRLF로 받으면 Git Bash가 실행하지 못합니다).
        앱마다 다른 것(지원 OS, macOS 아키텍처, `.desktop` 분류·MIME,
        dart-define, 추가 준비물, 빌드 앞뒤 단계)은 스크립트 위쪽 "this app"
        블록에만 적습니다. 그래야 템플릿이 바뀌었을 때 그 블록만 남기고
        통째로 바꿀 수 있습니다.
-     - CI: `.github/workflows/release-ci.yml` → 저장소 루트
+     - CI(공개): `.github/workflows/release-ci.yml` → 저장소 루트
        `.github/workflows/`
    - `linux/install.sh` → 저장소 루트 `linux/`
    - [`../common/`](../common/)도 함께 적용합니다. 특히 아이콘 스크립트가

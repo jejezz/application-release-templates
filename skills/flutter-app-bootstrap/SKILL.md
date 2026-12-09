@@ -121,18 +121,21 @@ Assets:
 
 ## 4. Release pipeline (`workflow.md`, `packaging.md`)
 
-- Desktop: ask which way to release (`workflow.md`): **local** (default,
-  recommended — no CI cost) or **CI** (pushing a tag builds and publishes).
+- Desktop: the release way follows the GitHub repository's visibility
+  (`workflow.md`; check with `gh repo view --json visibility`): **public → CI**
+  (Actions are free and unlimited there; pushing a tag builds and publishes),
+  **private → local** (`scripts/package.sh`; private Actions minutes are
+  limited). Ask only if the repository does not exist yet.
   Copy `$T/desktop/.github/release-notes-header.md`, `installer/windows/app.iss`,
   `linux/install.sh`, plus ONE of: local → `scripts/package.sh` (add `/dist/` to
   `.gitignore` and `*.sh text eol=lf` to `.gitattributes`); CI →
-  `.github/workflows/release-ci.yml`. Record the choice in `CLAUDE.md`. In `app.iss` set `AppId` to a fresh GUID (`uuidgen`),
+  `.github/workflows/release-ci.yml`. Record the way in `CLAUDE.md`. In `app.iss` set `AppId` to a fresh GUID (`uuidgen`),
   `__REPOSITORY__` in `MyAppURL`, and `MyFirstReleaseYear` if not 2026 (the
   other `__APP_*__` values are local-compile fallbacks CI overrides). In
   `.github/release-notes-header.md` replace `__MIN_MACOS__` with
   `MACOSX_DEPLOYMENT_TARGET` from `macos/Runner.xcodeproj/project.pbxproj`.
 - Mobile: copy `$T/mobile/` per its README and replace `__APP_IDENTIFIER__`.
-- Tell the user what their choice needs — local: the per-machine setup (table
+- Tell the user what their way needs — local: the per-machine setup (table
   in the desktop README); CI: the desktop GitHub secrets — plus the mobile
   secrets. Both are theirs to do.
 

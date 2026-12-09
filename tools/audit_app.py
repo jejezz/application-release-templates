@@ -47,6 +47,7 @@ import json
 import os
 import re
 import subprocess
+import sys
 from dataclasses import asdict, dataclass
 from pathlib import Path
 
@@ -336,6 +337,17 @@ class Audit:
             else:
                 self.add('workflow.release-way', a, 'fail', 'no way to release: no scripts/package.sh and no tag-triggered workflow',
                          'copy desktop/scripts/package.sh (local) or desktop/.github/workflows/release-ci.yml (CI)', doc, blocks=True)
+            # The way follows the repository's visibility: public → CI (free, unlimited
+            # Actions), private → local (private Actions minutes are limited).
+            vis = self.visibility()
+            if vis and (self.local or self.tag_triggered) and not (self.local and self.tag_triggered):
+                want_local = vis == 'PRIVATE'
+                if want_local != self.local:
+                    self.add('workflow.release-way-visibility', a, 'fail',
+                             f'{vis.lower()} repository released the {"local" if self.local else "CI"} way',
+                             'private → scripts/package.sh, public → release-ci.yml', doc)
+                else:
+                    self.add('workflow.release-way-visibility', a, 'pass', f'{vis.lower()} repository, matching way')
             if name == 'release.yml' and rel and self.tag_triggered and not self.local:
                 self.add('workflow.name', a, 'warn', 'the CI workflow is still named release.yml',
                          'git mv it to release-ci.yml', doc)
@@ -599,14 +611,16 @@ class Audit:
         checker = self.repo / 'tool/readme/check_readme.py'
         if checker.exists():
             # Before features exist only the structure is checked (--stage bootstrap).
-            args = ['python3', str(checker)] + (['--stage', 'bootstrap'] if self.bootstrap else [])
-            r = subprocess.run(args, cwd=self.repo, capture_output=True, text=True)
+            args = [sys.executable, str(checker)] + (['--stage', 'bootstrap'] if self.bootstrap else [])
+            r = subprocess.run(args, cwd=self.repo, capture_output=True, text=True, encoding='utf-8',
+                               errors='replace', env={**os.environ, 'PYTHONUTF8': '1'})
             errors = [l for l in r.stdout.splitlines() if l.startswith('error')]
             warns = [l for l in r.stdout.splitlines() if l.startswith('warning')]
             # The release workflow runs the checker whenever it exists.
             self.add('readme.check', a, 'pass' if r.returncode == 0 else 'fail',
                      'check_readme.py ' + ('passes' + (f' ({len(warns)} warnings, e.g. {warns[0][9:80]})' if warns else '')
-                                           if r.returncode == 0 else f'{len(errors)} errors: ' + errors[0][9:90]),
+                                           if r.returncode == 0 else f'{len(errors)} errors: ' + (errors[0][9:90] if errors
+                                                 else (r.stderr or r.stdout).strip()[-90:])),
                      '' if r.returncode == 0 else 'python3 tool/readme/check_readme.py', doc, blocks=True)
         else:
             head = self.read('README.md', repo=True)[:1500]
@@ -662,6 +676,17 @@ class Audit:
                 self.add('release.tag-free', a, 'fail', f'tag v{v} already exists (not the latest tag)',
                          'bump past it', 'tagging.md', blocks=True)
         self.secrets()
+
+    def visibility(self) -> str:
+        """'PUBLIC' / 'PRIVATE' from gh, or '' when unknown (no GitHub remote, no gh auth)."""
+        m = re.search(r'github\.com[:/](.+?)(?:\.git)?$', self.git('remote', 'get-url', 'origin'))
+        if not m:
+            return ''
+        try:
+            return subprocess.run(['gh', 'repo', 'view', m.group(1), '--json', 'visibility', '--jq', '.visibility'],
+                                  capture_output=True, text=True, check=True).stdout.strip()
+        except (subprocess.CalledProcessError, FileNotFoundError):
+            return ''
 
     def secrets(self) -> None:
         a = 'release'
