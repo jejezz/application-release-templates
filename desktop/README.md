@@ -116,6 +116,15 @@ gh workflow run release-ci.yml --ref main
      - CI(공개): `.github/workflows/release-ci.yml` → 저장소 루트
        `.github/workflows/`
    - `linux/install.sh` → 저장소 루트 `linux/`
+   - **방식과 상관없이** `.gitattributes`에 Flutter가 다시 만드는 등록 파일을 LF로 고정하는
+     세 줄을 더합니다. Windows(`core.autocrlf=true`)에서는 `pub get`·빌드마다 줄바꿈만 달라져
+     "수정됨"이 되고, 체크아웃이 태그와 같을 때 `package.sh`가 "tracked files have uncommitted
+     changes"로 멈춥니다. 앱에 없는 플랫폼의 줄은 빼도 됩니다 (Linux는 `linux/flutter/…`).
+     ```
+     macos/Flutter/GeneratedPluginRegistrant.swift text eol=lf
+     windows/flutter/generated_plugin_registrant.* text eol=lf
+     windows/flutter/generated_plugins.cmake text eol=lf
+     ```
    - [`../common/`](../common/)도 함께 적용합니다. 특히 아이콘 스크립트가
      만드는 `linux/runner/resources/app_icon.png`가 없으면 Linux 빌드가
      실패합니다.
@@ -153,6 +162,14 @@ gh workflow run release-ci.yml --ref main
    이미 등록했다면 같은 값을 그대로 재사용하면 됩니다. 다만 `APPLE_ID`/
    `APPLE_ID_PASSWORD`/인증서는 목적(노터라이즈 vs match)이 다르므로 새로
    준비해야 합니다.
+7. **`windows/CMakeLists.txt`의 `APPLY_STANDARD_SETTINGS`에 `/utf-8`을 더합니다.**
+   `flutter create`가 만든 파일이라 템플릿에 없습니다. 한국어 Windows(코드 페이지 949)는 UTF-8
+   소스를 잘못 읽어 비ASCII 문자(`©`, `—` 등)가 든 플러그인(`media_kit_video`,
+   `connectivity_plus`, `printing` 등)에서 경고 C4819를 내고, 같은 함수의 `/WX` 때문에 빌드가
+   실패합니다. 지금 플러그인이 안전해도 나중에 추가·갱신할 때 터지므로 처음부터 넣습니다.
+   ```cmake
+   target_compile_options(${TARGET} PRIVATE /utf-8)
+   ```
 
 ## Developer ID 인증서가 아직 없다면
 

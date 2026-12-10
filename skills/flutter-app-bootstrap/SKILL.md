@@ -130,7 +130,11 @@ Assets:
   Copy `$T/desktop/.github/release-notes-header.md`, `installer/windows/app.iss`,
   `linux/install.sh`, plus: public → `.github/workflows/release-ci.yml`;
   private → `scripts/package.sh` (add `/dist/` to `.gitignore` and `*.sh text
-  eol=lf` to `.gitattributes`). Record the way in `CLAUDE.md`, together with the
+  eol=lf` to `.gitattributes`). Whatever the way, also add the generated plugin files to
+  `.gitattributes` as `text eol=lf` (`macos/Flutter/GeneratedPluginRegistrant.swift`,
+  `windows/flutter/generated_plugin_registrant.*`, `windows/flutter/generated_plugins.cmake`;
+  see `desktop/README.md` step 2) and add `target_compile_options(${TARGET} PRIVATE /utf-8)`
+  to `APPLY_STANDARD_SETTINGS` in `windows/CMakeLists.txt` (step 7). Record the way in `CLAUDE.md`, together with the
   line that releasing is the user's step (`conventions/README.md` step 10). In `app.iss` set `AppId` to a fresh GUID (`uuidgen`),
   `__REPOSITORY__` in `MyAppURL`, and `MyFirstReleaseYear` if not 2026 (the
   other `__APP_*__` values are local-compile fallbacks CI overrides). In
