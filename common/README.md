@@ -13,6 +13,7 @@
 | [`lib/about/app_menu_bar.dart`](lib/about/app_menu_bar.dart) | `lib/about/app_menu_bar.dart` | macOS 앱 메뉴 About — [about-dialog.md](../conventions/about-dialog.md) §1 |
 | [`test/`](test/) | `test/` (`<package>`를 바꿈) | 정보 창·설정·테마(색 구성, 상태 표시줄) 테스트 |
 | [`lib/update/`](lib/update/) | `lib/update/` | 업데이트 알림 · 내려받기 · 설치 안내 — 아래 '업데이트' 절, `../updater/` 패키지 |
+| [`lib/interop/app_registry.dart`](lib/interop/app_registry.dart) (연동이 필요한 앱만) | `lib/interop/app_registry.dart` + `test/app_registry_test.dart` | [interop.md](../conventions/interop.md) — 공용 등록 파일, 앱 안에서 고치지 않는다 |
 | [`lib/app_identity.dart`](lib/app_identity.dart) | `lib/app_identity.dart` | [identity.md](../conventions/identity.md) |
 | [`lib/about/about_dialog.dart`](lib/about/about_dialog.dart) | `lib/about/about_dialog.dart` | [about-dialog.md](../conventions/about-dialog.md) |
 | [`lib/about/extra_licenses.dart`](lib/about/extra_licenses.dart) | `lib/about/extra_licenses.dart` | [licensing.md](../conventions/licensing.md) §2 |
