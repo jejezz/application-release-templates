@@ -45,6 +45,7 @@
 | [settings.md](settings.md) | 설정 창(테마·색 구성·글자 크기·언어를 한곳에), 색 구성 6종, 색을 테마에서 읽는 규칙 — **가능하면** 적용 |
 | [theming.md](theming.md) | 시스템/라이트/다크, 색 토큰, 전환 UI, 창 테두리 밝기 |
 | [settings-screen.md](settings-screen.md) | 설정 화면 구조(데스크톱 다이얼로그 vs 모바일 전체 페이지), "외형" 섹션 고정 항목, 색 구성 팔레트 |
+| [interop.md](interop.md) | 앱끼리 서로 찾고 부르는 가장 가벼운 방법: 공용 `apps.json` 등록 파일 + 명령줄, 호출·수신 규칙, 등록된 앱과 명령줄 계약 — **선택** |
 | [readme-guide.md](readme-guide.md) | README 구성(MacBroom 기준), 영어·한국어 두 벌, 스크린샷·데모 GIF 규격, 제작·검사 도구 |
 
 ## 새 앱 시작 체크리스트
