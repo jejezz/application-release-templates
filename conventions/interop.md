@@ -34,7 +34,8 @@
 - 키(`id`)는 저장소 이름에서 `-flutter`를 뺀 것이다: `dove-zip`, `daylight-terminal`.
 - `exe`는 `Platform.resolvedExecutable`. 앱을 옮기거나 다시 설치해도 다음 실행 때 고쳐진다.
 - 구현은 [`common/lib/interop/app_registry.dart`](../common/lib/interop/app_registry.dart)
-  하나다. **앱마다 똑같이 복사하고 앱 안에서 고치지 않는다.** 테스트는
+  하나다. **앱마다 똑같이 복사하고 앱 안에서 고치지 않는다.** (C#/Avalonia 앱은 같은 파일 형식을 읽고 쓰는
+  daylight-commander-avalonia의 `Services/Interop/AppRegistry.cs`를 참고 구현으로 쓴다.) 테스트는
   [`common/test/app_registry_test.dart`](../common/test/app_registry_test.dart).
 - 쓰기는 새 파일을 만든 뒤 바꿔치기해서 읽는 앱이 깨진 파일을 보지 않게 한다. 쓰기 실패는
   앱 실행을 막지 않는다. 다른 앱의 항목은 건드리지 않는다.
@@ -60,8 +61,8 @@
 
 | id | 능력 | 명령줄 | 플랫폼 | 부르는 곳 |
 |---|---|---|---|---|
-| `dove-zip` | `compress`, `extract` | `--compress-here <경로…>`, `--extract-here <경로…>` (탐색기 우클릭 메뉴와 같은 것) | Windows | daylight-commander `dove_zip_bridge.dart` |
-| `daylight-terminal` | `terminal` | `--cwd <폴더>` (또는 `--cwd=<폴더>`): 그 폴더에서 시작하는 로컬 셸 탭을 연다 | 데스크톱 전부 | daylight-commander `open_terminal.dart` |
+| `dove-zip` | `compress`, `extract` | `--compress-here <경로…>`, `--extract-here <경로…>` (탐색기 우클릭 메뉴와 같은 것) | Windows | daylight-commander-avalonia `Services/Interop/DoveZipBridge.cs` |
+| `daylight-terminal` | `terminal` | `--cwd <폴더>` (또는 `--cwd=<폴더>`): 그 폴더에서 시작하는 로컬 셸 탭을 연다 | 데스크톱 전부 | daylight-commander-avalonia `Services/TerminalLauncher.cs` |
 
 새 연동을 더하면 이 표에 한 줄을 추가한다.
 
