@@ -7,7 +7,10 @@
 - **앱 아이콘은 두 가지 방식 중 하나를 고릅니다**(아래 "앱 아이콘 방식: 두 가지 선택지").
   방식 1은 아래에서 설명하는 "소품 + 고양이 배지 + 판 색"이고, 방식 2(2026-12-18 추가)는
   "판 없는 대표 모양 + 발자국 도장"입니다. 방식 2를 쓴 앱: daylight-pdf, daylight-terminal,
-  daylight-commander. 나머지는 방식 1입니다.
+  daylight-commander, daylight-tube, daylight-sound-lab, daylight-darkroom, daylight-compare,
+  daylight-taskbench, android-analyzer, hawk-flasher(allwinner-flashing-tool-macos), bank-service-killer,
+  cuckoo-clock, notes2hub, snapdock, daylight-notebook, daylight-broom, rs485-pc-emulator,
+  lab-daemon. 나머지는 방식 1입니다.
 - 앱 아이콘은 **앱 소품(큰 그림) + 고양이 배지**입니다. 소품이 정중앙의 주인공이고
   모든 앱이 같은 고양이를 오른쪽 아래 작은 배지로 씁니다. 판 색과 소품으로 앱을
   구분합니다.
@@ -97,11 +100,19 @@
 | daylight-darkroom | 액자 속 풍경 사진 | 남청 `#2F3B52` 테두리 |
 | daylight-compare | 문서 두 장 + 화살표 | 파랑 `#2F7FD8` |
 | daylight-taskbench | git 브랜치 | 연두 `#6FA81A` |
-| (시안) android-analyzer | 말풍선 + 돋보기 | 보라 `#8E3AB8` |
+| android-analyzer | 안드로이드 로봇 | 초록 `#2DB56A` |
+| hawk-flasher | 정사각형 칩(핀 달림) | 흑청 `#16233B` |
+| bank-service-killer | 연두 윤곽 방패 + 전원 기호 | 연두 `#1FD566` |
+| cuckoo-clock | 뻐꾸기 한 마리 | 파랑 `#4C9BE8` |
+| notes2hub | 문서 + "Memo" 글씨 | 밝은 파랑 `#3FA7F5` |
+| snapdock | 정사각형 카드 + 흰 캡처 프레임 | 검정 `#15171C` |
+| daylight-notebook | 현재 스프링 노트·연필 그림 + 도장 | 도장 남색 `#3F51B5` |
+| daylight-broom | 현재 빗자루 그림 + 도장 | 도장 주황 `#D98A2B` |
+| rs485-pc-emulator | 현재 장치 그림 + 도장 | 도장 남색 `#3E4A8F` |
+| lab-daemon | 현재 서버 3단 그림 + 도장 | 도장 남색 `#2E3350` |
 | (시안) daylight-hwp | 문서 + "HWP" 글씨 | 파랑 `#2A5CAA` |
-| (시안) daylight-notebook | 스프링 노트 | 남색 `#4B3FC4` |
 
-표의 "(시안)" 앱은 아직 적용하지 않았습니다. 앱마다 `tool/icon/make_<앱>_icon.py`를 새로 쓰며, 같은 틀(도장 크기 보정·높이 약 91%)이라 daylight-terminal·soundlab 등의 스크립트를 복사해 모양 부분만 바꾸면 된다.
+표의 "(시안)" 앱은 아직 적용하지 않았습니다. "현재 그림 + 도장" 앱(notebook·broom·rs485·lab-daemon)은 기존 소품 그림을 `assets/icon/source_prop.png`로 두고 스크립트가 그 위에 도장을 붙여 `source_glyph.png`를 만듭니다. 앱마다 `tool/icon/make_<앱>_icon.py`를 새로 쓰며, 같은 틀(도장 크기 보정·높이 약 91%)이라 daylight-terminal·soundlab 등의 스크립트를 복사해 모양 부분만 바꾸면 된다.
 
 ## 앱 아이콘
 
