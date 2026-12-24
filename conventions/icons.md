@@ -10,7 +10,7 @@
   daylight-commander, daylight-tube, daylight-sound-lab, daylight-darkroom, daylight-compare,
   daylight-taskbench, android-analyzer, hawk-flasher(allwinner-flashing-tool-macos), bank-service-killer,
   cuckoo-clock, notes2hub, snapdock, daylight-notebook, daylight-broom, rs485-pc-emulator,
-  lab-daemon. 나머지는 방식 1입니다.
+  lab-daemon, daylight-cinema. 나머지는 방식 1입니다.
 - 앱 아이콘은 **앱 소품(큰 그림) + 고양이 배지**입니다. 소품이 정중앙의 주인공이고
   모든 앱이 같은 고양이를 오른쪽 아래 작은 배지로 씁니다. 판 색과 소품으로 앱을
   구분합니다.
@@ -110,6 +110,7 @@
 | daylight-broom | 현재 빗자루 그림 + 도장 | 도장 주황 `#D98A2B` |
 | rs485-pc-emulator | 현재 장치 그림 + 도장 | 도장 남색 `#3E4A8F` |
 | lab-daemon | 현재 서버 3단 그림 + 도장 | 도장 남색 `#2E3350` |
+| daylight-cinema | 영화표 + 검은 재생 삼각형 | 붉은색 `#FF0000` |
 | (시안) daylight-hwp | 문서 + "HWP" 글씨 | 파랑 `#2A5CAA` |
 
 표의 "(시안)" 앱은 아직 적용하지 않았습니다. "현재 그림 + 도장" 앱(notebook·broom·rs485·lab-daemon)은 기존 소품 그림을 `assets/icon/source_prop.png`로 두고 스크립트가 그 위에 도장을 붙여 `source_glyph.png`를 만듭니다. 앱마다 `tool/icon/make_<앱>_icon.py`를 새로 쓰며, 같은 틀(도장 크기 보정·높이 약 91%)이라 daylight-terminal·soundlab 등의 스크립트를 복사해 모양 부분만 바꾸면 된다.
