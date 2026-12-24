@@ -95,7 +95,7 @@
 | daylight-pdf | 접힌 귀 문서 + 흰 "PDF" 글씨 | 붉은색 `#A82226`(귀 `#6E1417`) |
 | daylight-terminal | 제목줄 있는 터미널 창 + 초록 `>_` | 숯색 `#1F2336` + 밝은 테두리 |
 | daylight-commander | 겹친 폴더 두 개 | 노랑 `#F2A900`(뒤 폴더 `#B97800`) |
-| daylight-tube | 받침 있는 모니터 + 재생 삼각형 | 주황 `#F26B1D` |
+| daylight-tube | 받침 있는 모니터(흰 화면) + 붉은 재생 삼각형 | 선명한 붉은색 `#E8101C` |
 | daylight-sound-lab | 둥근 카드 + 흰 파형 | 청록 `#0E9AA7` |
 | daylight-darkroom | 액자 속 풍경 사진 | 남청 `#2F3B52` 테두리 |
 | daylight-compare | 문서 두 장 + 화살표 | 파랑 `#2F7FD8` |
