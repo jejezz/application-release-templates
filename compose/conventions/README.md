@@ -37,6 +37,7 @@
 | theming / settings / settings-screen | 번역 | 구조·저장 키 동일, 구현은 Kotlin | 미정 |
 | about-dialog | 번역 | 필수 항목 동일, 버전은 `package_info_plus` 대신 빌드 산출물에서 읽음 | 미정 |
 | window-placement | 번역 | 문제(다중 모니터·배율)는 같고 `window_manager` 대신 `WindowState`/AWT | 미정 |
+| title-bar | 번역 | 모습과 OS별 대응은 같고 창 핸들을 AWT/JNA로 얻음 | 미정 |
 | icons | 번역 | 생성 파이프라인 재사용 가능성 높음. macOS `.icns`·Windows `.ico` 연결 확인 필요 | 미정 |
 | readme-guide | 공유 | 구성·스크린샷 규격 동일 | 미정 |
 | [versioning](versioning.md) | 신규 | 원본이 `gradle.properties`. **시작 버전 `1.0.0-rc.1`** (jpackage가 macOS에서 `0.y.z` 거부), 패키지 버전은 접미사를 뗌 | **작성됨** |

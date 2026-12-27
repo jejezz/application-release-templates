@@ -23,7 +23,7 @@ import 'settings/settings_dialog.dart';
 import 'theme/app_theme.dart';
 import 'update/update_scope.dart';
 import 'update/update_service.dart';
-import 'window/focus_tint.dart';
+import 'window/title_bar_style.dart';
 import 'window/window_placement.dart';
 
 final bool _isDesktop = Platform.isMacOS || Platform.isWindows || Platform.isLinux;
@@ -110,30 +110,34 @@ class _AppState extends State<App> with WidgetsBindingObserver {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    widget.settings.addListener(_syncWindowBrightness);
-    _syncWindowBrightness();
+    widget.settings.addListener(_syncTitleBar);
+    _syncTitleBar();
     widget.updates?.startAutomaticCheck(_navigatorKey);
   }
 
   @override
   void dispose() {
-    widget.settings.removeListener(_syncWindowBrightness);
+    widget.settings.removeListener(_syncTitleBar);
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
   }
 
-  // 앱에서 다크를 골라도 OS가 라이트면 제목 표시줄은 밝게 남는다 (theming.md §4).
   @override
-  void didChangePlatformBrightness() => _syncWindowBrightness();
+  void didChangePlatformBrightness() => _syncTitleBar();
 
-  void _syncWindowBrightness() {
+  /// 제목 표시줄의 밝기(theming.md §4)와 색(title-bar.md)을 앱 테마에 맞춘다.
+  void _syncTitleBar() {
     if (!_isDesktop || Platform.isLinux) return;
     final brightness = switch (widget.settings.themeMode) {
       ThemeMode.light => Brightness.light,
       ThemeMode.dark => Brightness.dark,
       ThemeMode.system => WidgetsBinding.instance.platformDispatcher.platformBrightness,
     };
-    windowManager.setBrightness(brightness);
+    unawaited(windowManager.setBrightness(brightness));
+    final palette = widget.settings.accentPalette;
+    unawaited(applyTitleBarStyle(
+      brightness == Brightness.dark ? AppTheme.dark(palette: palette) : AppTheme.light(palette: palette),
+    ));
   }
 
   void _showAbout() {
@@ -203,8 +207,16 @@ class HomeScreen extends StatelessWidget {
   Widget _scaffold(BuildContext context, AppLocalizations l10n, ThemeData theme) {
     return Scaffold(
       appBar: AppBar(
-        flexibleSpace: const FocusTint(),
-        title: const Text(AppIdentity.displayName),
+        title: Row(
+          children: [
+            if (_isDesktop) ...[
+              Image.asset(AppIdentity.iconAsset,
+                  width: 32, height: 32, filterQuality: FilterQuality.medium, excludeFromSemantics: true),
+              const SizedBox(width: 10),
+            ],
+            const Flexible(child: Text(AppIdentity.displayName, overflow: TextOverflow.ellipsis)),
+          ],
+        ),
         actions: [
           IconButton(
             tooltip: l10n.settingsTooltip,

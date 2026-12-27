@@ -83,10 +83,9 @@ dependencies:
 정합니다. 화면마다 `AppBar(toolbarHeight: …)`를 따로 주지 않습니다 — 앱마다,
 화면마다 타이틀 바 높이가 달라 보이는 원인이 됩니다.
 
-창이 포커스를 받으면 앱 바 배경이 서서히 강조색으로 물들고 잃으면 빠집니다
-(`lib/window/focus_tint.dart`, `AppBar(flexibleSpace: const FocusTint())`). 어느
-창이 활성인지 한눈에 보이게 하려는 것이며, OS 타이틀 바와 신호등 버튼은
-건드리지 않습니다. 모든 데스크톱 앱 바에 같은 위젯을 씁니다.
+데스크톱에서는 OS 제목 표시줄을 앱 바와 같은 색으로 잇고, 앱 바에 32px 앱
+아이콘과 이름을 둡니다 ([title-bar.md](title-bar.md)). 앱 바의 색은 창이 활성이든
+아니든 같습니다. 전에 쓰던 포커스 물들임(`FocusTint`)은 2026-12-27에 없앴습니다.
 
 #### 버튼 안쪽 여백과 글자 위치
 
@@ -133,8 +132,8 @@ dependencies:
   잘리지 않도록).
 - 마지막 창 크기와 위치를 기억하는 것은 선택 사항입니다. 마지막에 쓰던 모니터를
   기억하는 것은 [window-placement.md](window-placement.md)의 규칙을 따릅니다.
-- 제목 표시줄은 OS 기본을 씁니다. 창 테두리 색을 테마와 맞추는 방법은
-  [theming.md](theming.md)에 있습니다.
+- 제목 표시줄은 OS가 그리게 두고 색만 앱 바와 맞춥니다
+  ([title-bar.md](title-bar.md)). 창의 밝기는 [theming.md](theming.md)에 있습니다.
 
 ### 6. 화면 구조와 상태
 
