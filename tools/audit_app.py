@@ -643,6 +643,13 @@ class Audit:
                 self.add('ui.window', a, 'pass', 'window_manager WindowOptions')
         else:
             self.add('ui.window', a, 'fail', 'window size not set with window_manager', 'WindowOptions(size, minimumSize, title)', doc)
+        if 'FocusTint' in lib:
+            self.add('ui.focus-tint', a, 'warn', 'FocusTint used (dropped 2026-12-27)', 'remove it from every AppBar', 'title-bar.md')
+        if 'applyTitleBarStyle' in lib:
+            self.add('ui.title-bar', a, 'pass', 'title bar painted like the app bar')
+        else:
+            self.add('ui.title-bar', a, 'warn', 'title bar not matched to the app bar',
+                     'copy title_bar_style.dart and the runner files', 'title-bar.md')
         if 'useMaterial3: false' in lib:
             self.add('ui.material3', a, 'warn', 'useMaterial3: false', 'Saturn theme assumes M3', doc)
         if re.search(r'AppBar\([^;]*?toolbarHeight\s*:', lib, re.S):

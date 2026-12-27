@@ -40,6 +40,7 @@
 | [licensing.md](licensing.md) | 앱 라이선스, 서드파티 고지, 폰트/아이콘 저작자 표시 |
 | [ui-ux.md](ui-ux.md) | Saturn 디자인 언어, 토큰, 밀도, 창 크기, 상태 화면, 단축키, 입력 |
 | [window-placement.md](window-placement.md) | 창 시작 위치: 듀얼 모니터·배율이 다른 Windows에서 `center: true`를 쓰지 않는 이유와 `placeWindowAtStartup` |
+| [title-bar.md](title-bar.md) | OS 제목 표시줄과 앱 바를 한 색으로 잇는 방법, OS별 대응, Flutter·Avalonia 적용 순서, 앱 세션에 전달할 문구 |
 | [fonts.md](fonts.md) | GowunDodum, 대체 글꼴, 고정폭 글꼴, 사용자 콘텐츠 글꼴 |
 | [localization.md](localization.md) | gen-l10n, 한국어 기준 + 영어, 언어 선택 방식, 설정 저장 키, 날짜·숫자 형식 |
 | [settings.md](settings.md) | 설정 창(테마·색 구성·글자 크기·언어를 한곳에), 색 구성 6종, 색을 테마에서 읽는 규칙 — **가능하면** 적용 |
@@ -82,6 +83,7 @@
      [window-placement.md](window-placement.md)의 `placeWindowAtStartup`을
      쓴다. `center: true`나 저장 좌표를 그대로 `setBounds`에 넘기면 배율이
      다른 보조 모니터에서 창이 화면 밖에 놓인다(여러 앱에서 반복 확인됨).
+   - 제목 표시줄과 앱 바 ([title-bar.md](title-bar.md)) — 러너 파일도 고칩니다
    - 설정 화면 ([settings-screen.md](settings-screen.md)) — 지원 플랫폼부터
      정하고 구조를 고릅니다
    - 앱 바 오른쪽 `설정 | 정보` 버튼
