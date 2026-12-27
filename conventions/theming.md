@@ -93,7 +93,8 @@
 
 - **macOS / Windows 창 제목 표시줄**: 앱에서 다크를 골라도 OS가 라이트면
   제목 표시줄은 밝게 남습니다. 테마가 바뀔 때마다
-  `windowManager.setBrightness(brightness)`를 호출해서 맞춥니다.
+  `windowManager.setBrightness(brightness)`를 호출해서 맞춥니다. 색까지 앱 바와
+  맞추는 방법은 [title-bar.md](title-bar.md)에 있습니다.
 - **모바일 상태 표시줄**: 테마 밝기에 따라 `SystemUiOverlayStyle`을
   설정합니다 (saturn 방식). 공용 `app_theme.dart`는
   `AppBarTheme.systemOverlayStyle`에서 정합니다. 앱 바 배경이

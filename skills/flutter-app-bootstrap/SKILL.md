@@ -103,6 +103,9 @@ holds mode, color scheme and language) over an empty-state home screen. Don't re
 - App bar height comes from `AppBarTheme.toolbarHeight` in the copied
   `app_theme.dart` (44 desktop / 56 mobile); never pass `toolbarHeight` to an
   individual `AppBar`.
+- Title bar: `main.dart` calls `applyTitleBarStyle`, which needs the native side.
+  Follow `$T/conventions/title-bar.md` "적용: Flutter" steps 1-5 (Windows runner
+  files, macOS `MainFlutterWindow.swift`); Linux needs nothing.
 - App bar icons: when you add buttons next to `settings | About`, give
   them all the same size (20 by default, `ui-ux.md` §4). Set it once with an
   `IconButtonTheme` `iconSize` rather than per button, so no button is left at

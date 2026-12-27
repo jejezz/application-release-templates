@@ -1,4 +1,10 @@
-# Avalonia 데스크톱 릴리스 (로컬 패키징)
+# Avalonia 데스크톱 앱
+
+- [`Platform/TitleBarStyle.cs`](Platform/TitleBarStyle.cs), [`tests/`](tests/) — 제목 표시줄을
+  앱 바와 같은 색으로 잇는 코드. 적용 순서는 [title-bar.md](../conventions/title-bar.md)
+- [`scripts/package.sh`](scripts/package.sh) — 아래의 로컬 패키징
+
+# 릴리스 (로컬 패키징)
 
 Avalonia(.NET NativeAOT) 앱의 설치 파일을 각 OS에서 만들어 GitHub Release에
 올리는 스크립트입니다. Flutter용 [`../desktop/scripts/package.sh`](../desktop/scripts/package.sh)와
