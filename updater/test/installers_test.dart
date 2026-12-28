@@ -184,6 +184,38 @@ void main() {
     });
   });
 
+  group('Android', () {
+    AndroidInstaller answering(String? answer, [List<String>? paths]) => AndroidInstaller(
+          openPackageInstaller: (path) async {
+            paths?.add(path);
+            return answer;
+          },
+        );
+
+    test('hands the APK to the install screen and keeps the app running', () async {
+      final paths = <String>[];
+      final d = downloaded('App-1.1.0-android-arm64.apk');
+      expect(await answering('started', paths).install(d), InstallOutcome.openedForUser);
+      expect(paths, [d.file.path]);
+    });
+
+    test('says when the person has to allow installs first; the file stays', () async {
+      final d = downloaded('App.apk');
+      expect(await answering('needsPermission').install(d), InstallOutcome.needsPermission);
+      expect(d.file.existsSync(), isTrue);
+    });
+
+    test('a refusal, an exception or another file type is installFailed', () async {
+      final d = downloaded('App.apk');
+      expect(await failure(answering('failed').install(d)), UpdateErrorKind.installFailed);
+      expect(await failure(answering(null).install(d)), UpdateErrorKind.installFailed);
+      expect(await failure(AndroidInstaller(openPackageInstaller: (_) => throw StateError('x')).install(d)), UpdateErrorKind.installFailed);
+      final paths = <String>[];
+      expect(await failure(answering('started', paths).install(downloaded('App.aab'))), UpdateErrorKind.installFailed);
+      expect(paths, isEmpty);
+    });
+  });
+
   group('platformInstaller / cleanup', () {
     test('picks by OS', () {
       expect(platformInstaller(const PlatformInfo(os: 'macos', arch: 'arm64')), isA<MacosInstaller>());
