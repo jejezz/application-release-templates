@@ -21,6 +21,7 @@
 | [`tool/icon/generate_icons.py`](tool/icon/generate_icons.py), [`render_svg.swift`](tool/icon/render_svg.swift) | `tool/icon/` | [icons.md](../conventions/icons.md) |
 | [`tool/icon/phosphor_icons.py`](tool/icon/phosphor_icons.py), [`phosphor.json`](tool/icon/phosphor.json) (Phosphor Duotone을 쓸 때) | `tool/icon/` | [icons.md](../conventions/icons.md) "Flutter에서 쓰는 법" |
 | [`scripts/bump-version.sh`](scripts/bump-version.sh) | `scripts/bump-version.sh` | [versioning.md](../conventions/versioning.md) §5 |
+| [`google_client_asset/`](google_client_asset/) (Google Drive로 동기화하는 앱만) | `tool/google_client_asset/` | 모든 빌드에 Google 로그인 값을 넣는 에셋 변환기. [GOOGLE_DRIVE_SYNC.md](../GOOGLE_DRIVE_SYNC.md) 5절 |
 | [`tool/readme/`](tool/readme/) | `tool/readme/` | [readme-guide.md](../conventions/readme-guide.md) — README 템플릿(en/ko), `init_readme.py`, `check_readme.py`, `capture.sh`(창 캡처·녹화·GIF), `frame.py` |
 
 ## 적용 순서
