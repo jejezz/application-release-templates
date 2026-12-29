@@ -18,9 +18,14 @@ enum InstallOutcome {
   /// replace the running files.
   installerStarted,
 
-  /// The file was opened for the person to finish (macOS: the DMG window).
-  /// The app keeps running.
+  /// The file was opened for the person to finish (macOS: the DMG window,
+  /// Android: the system install screen). The app keeps running.
   openedForUser,
+
+  /// Android: the person must first allow this app to install apps, and the
+  /// settings screen for that was opened. Call install again afterwards; the
+  /// downloaded file is still there.
+  needsPermission,
 }
 
 /// Starts the OS-specific installation. Implementations live per OS so the

@@ -40,6 +40,7 @@ final class SystemCommandRunner implements CommandRunner {
 /// The installer for [platform]. macOS and Windows installers are the
 /// downloaded file itself (a DMG, a setup.exe), so "installing" is opening it
 /// the way the OS opens it; only Linux's tarball needs unpacking.
+/// Android has no command for this: the app builds an [AndroidInstaller] itself.
 UpdateInstaller platformInstaller(PlatformInfo platform, {CommandRunner runner = const SystemCommandRunner()}) =>
     switch (platform.os) {
       'macos' => MacosInstaller(runner: runner),
@@ -79,6 +80,37 @@ final class WindowsInstaller implements UpdateInstaller {
   Future<InstallOutcome> install(DownloadedUpdate update) async {
     await runner.startDetached('explorer.exe', [update.file.path]);
     return InstallOutcome.installerStarted;
+  }
+}
+
+/// Hands the APK to the system install screen. Only native code can do that, so
+/// the app passes [openPackageInstaller] (a MethodChannel call; the Kotlin side
+/// is `common/android/AppUpdate.kt`). It answers `started`, `needsPermission`
+/// or `failed`.
+///
+/// Android itself refuses an APK signed with another key than the installed app.
+final class AndroidInstaller implements UpdateInstaller {
+  const AndroidInstaller({required this.openPackageInstaller});
+
+  final Future<String?> Function(String apkPath) openPackageInstaller;
+
+  @override
+  Future<InstallOutcome> install(DownloadedUpdate update) async {
+    final name = p.basename(update.file.path);
+    if (!name.toLowerCase().endsWith('.apk')) {
+      throw UpdateException(UpdateErrorKind.installFailed, 'Not an APK: $name');
+    }
+    final String? answer;
+    try {
+      answer = await openPackageInstaller(update.file.path);
+    } catch (e) {
+      throw UpdateException(UpdateErrorKind.installFailed, 'Could not open the install screen: $e', cause: e);
+    }
+    return switch (answer) {
+      'started' => InstallOutcome.openedForUser,
+      'needsPermission' => InstallOutcome.needsPermission,
+      _ => throw UpdateException(UpdateErrorKind.installFailed, 'The install screen did not open ($answer)'),
+    };
   }
 }
 

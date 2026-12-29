@@ -6,7 +6,7 @@ import 'errors.dart';
 final class PlatformInfo {
   const PlatformInfo({required this.os, required this.arch});
 
-  /// `macos`, `windows` or `linux`.
+  /// `macos`, `windows`, `linux` or `android`.
   final String os;
 
   /// `x64` or `arm64`.
@@ -21,6 +21,7 @@ final class PlatformInfo {
       'macos' => 'macos',
       'windows' => 'windows',
       'linux' => 'linux',
+      'android' => 'android',
       final other => throw UpdateException(
           UpdateErrorKind.unsupportedPlatform, 'Unsupported OS: $other'),
     };

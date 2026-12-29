@@ -243,7 +243,14 @@ class AppUpdater {
       throw UpdateException(UpdateErrorKind.badResponse, 'Unsafe file name: ${asset.name}');
     }
 
-    final dir = await (_tempRoot ?? Directory.systemTemp).createTemp('app_updater_');
+    final Directory dir;
+    try {
+      // The OS may have cleared an app's cache folder since the app started.
+      await _tempRoot?.create(recursive: true);
+      dir = await (_tempRoot ?? Directory.systemTemp).createTemp('app_updater_');
+    } on FileSystemException catch (e) {
+      throw UpdateException(UpdateErrorKind.installFailed, 'No folder for the download: ${e.message}', cause: e);
+    }
     try {
       final part = File(p.join(dir.path, '$fileName.part'));
       await _fetchVerified(asset, part, onProgress, cancel);

@@ -21,6 +21,7 @@
 | [`tool/icon/generate_icons.py`](tool/icon/generate_icons.py), [`render_svg.swift`](tool/icon/render_svg.swift) | `tool/icon/` | [icons.md](../conventions/icons.md) |
 | [`tool/icon/phosphor_icons.py`](tool/icon/phosphor_icons.py), [`phosphor.json`](tool/icon/phosphor.json) (Phosphor Duotone을 쓸 때) | `tool/icon/` | [icons.md](../conventions/icons.md) "Flutter에서 쓰는 법" |
 | [`scripts/bump-version.sh`](scripts/bump-version.sh) | `scripts/bump-version.sh` | [versioning.md](../conventions/versioning.md) §5 |
+| [`google_client_asset/`](google_client_asset/) (Google Drive로 동기화하는 앱만) | `tool/google_client_asset/` | 모든 빌드에 Google 로그인 값을 넣는 에셋 변환기. [GOOGLE_DRIVE_SYNC.md](../GOOGLE_DRIVE_SYNC.md) 5절 |
 | [`tool/readme/`](tool/readme/) | `tool/readme/` | [readme-guide.md](../conventions/readme-guide.md) — README 템플릿(en/ko), `init_readme.py`, `check_readme.py`, `capture.sh`(창 캡처·녹화·GIF), `frame.py` |
 
 ## 적용 순서
@@ -123,7 +124,7 @@
    정보 창과 macOS 메뉴에 `onCheckForUpdates` (정보 창 · `AppMenuBar`).
 4. 테스트 `test/update_test.dart` 의 `<package>` 를 바꿉니다 (가짜 업데이터라 네트워크 불필요).
 
-- **서버 주소**는 `AppIdentity.updateServerUrl` 기본값이고 `--dart-define=UPDATE_SERVER=https://…/repos` 로 덮어씁니다. **빈 값이면 업데이트 확인을 끕니다** (모바일 앱은 `create()` 가 null).
+- **서버 주소**는 `AppIdentity.updateServerUrl` 기본값이고 `--dart-define=UPDATE_SERVER=https://…/repos` 로 덮어씁니다. **빈 값이면 업데이트 확인을 끕니다** (iOS 와, 설치기를 넘기지 않은 Android 앱은 `create()` 가 null).
 - **`app` 이름**은 `AppIdentity.repositoryUrl` 의 마지막 경로(저장소 이름)입니다 — 따로 적을 것이 없습니다.
 - 릴리스에 `SHA256SUMS.txt` 가 없거나 파일 이름이 [packaging.md](../conventions/packaging.md) §1 을 따르지 않으면 서버가 자동 설치를 막고 "릴리스 페이지에서 받기" 로 안내합니다.
 - **macOS 샌드박스:** 규약 앱은 `com.apple.security.app-sandbox = false` 입니다 (portside · dove-zip). `flutter create` 의 기본(샌드박스 켜짐, 네트워크 권한 없음)을 그대로 쓰면 업데이트 확인이 연결되지 않습니다 — 샌드박스를 켠 채로 둔다면 `com.apple.security.network.client` 가 필요하고, DMG 열기(`open`)는 따로 확인해야 합니다.
@@ -139,6 +140,41 @@
 - **릴리스 노트:** 새 버전 알림은 노트 원문(마크다운, 설치 안내)을 그대로 보이지 않고 `ReleaseNotesSummary` 로 뽑은 변경 항목(최대 6개 + "외 N건")만 글머리표로 보입니다.
   [릴리스 노트 보기] 는 창을 닫지 않고 `releaseUrl`(없으면 `repositoryUrl/releases/tag/<tag>`)을 브라우저로 엽니다.
   이 기능은 `updater-v0.2.0` 부터 있습니다 — 이미 쓰는 앱은 `ref` 를 올리고 `lib/update/update_dialogs.dart` · `update_service.dart` 와 ARB 의 `updateMoreChanges` · `updateViewReleaseNotes` 를 새 템플릿대로 맞춥니다.
+
+### Android (APK 로 배포하는 앱)
+
+스토어에 올리지 않고 GitHub Release 에 `<이름>-<버전>-android-<arch>.apk` 를 붙이는 앱만 켭니다. `app_updater` 0.3.0 이상이 필요합니다.
+데스크톱 앱은 아무것도 넘기지 않으면 지금까지와 같습니다.
+
+1. [`android/android_update.dart`](android/android_update.dart) → `lib/update/`, [`android/AppUpdate.kt`](android/AppUpdate.kt) → `MainActivity.kt` 옆(`__APPLICATION_ID__` 를 바꿈), [`android/app_update_paths.xml`](android/app_update_paths.xml) → `android/app/src/main/res/xml/`. pubspec 에 `path_provider`.
+2. `MainActivity`:
+   ```kotlin
+   override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
+       super.configureFlutterEngine(flutterEngine)
+       AppUpdate.register(applicationContext, flutterEngine.dartExecutor.binaryMessenger)
+   }
+   ```
+3. `AndroidManifest.xml` 에 `<uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES"/>`, `<application>` 안에:
+   ```xml
+   <provider
+       android:name=".AppUpdateFileProvider"
+       android:authorities="${applicationId}.appupdate"
+       android:exported="false"
+       android:grantUriPermissions="true">
+       <meta-data
+           android:name="android.support.FILE_PROVIDER_PATHS"
+           android:resource="@xml/app_update_paths"/>
+   </provider>
+   ```
+4. `main.dart`:
+   ```dart
+   final updates = await UpdateService.create(
+     installer: Platform.isAndroid ? androidUpdateInstaller() : null,
+     tempRoot: Platform.isAndroid ? await androidUpdateDirectory() : null,
+   );
+   ```
+
+**서명 키를 바꾸면 업데이트되지 않습니다** — Android 가 설치를 거부하고, 앱을 지우고 다시 깔면 데이터가 사라집니다.
 
 ## 검증
 

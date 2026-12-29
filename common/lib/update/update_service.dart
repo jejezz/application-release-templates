@@ -48,9 +48,17 @@ class UpdateService {
   ///
   /// [quitApp]: 설치하려고 앱을 끝낼 때 부른다. 없으면 [_exitApp]. 트레이 상주 앱은 트레이 아이콘을 걷고 백그라운드
   /// 일을 멈춘 뒤 `exit(0)` 하는 자기 종료 함수를 넘긴다 — 안 그러면 끝난 뒤 트레이에 유령 아이콘이 남는다.
-  static Future<UpdateService?> create({bool Function()? isBusy, Future<void> Function()? quitApp}) async {
+  ///
+  /// Android 는 [installer] 와 [tempRoot] 를 넘긴 앱만 켜진다 (APK 로 배포하는 앱 — `common/android/`).
+  static Future<UpdateService?> create({
+    bool Function()? isBusy,
+    Future<void> Function()? quitApp,
+    UpdateInstaller? installer,
+    Directory? tempRoot,
+  }) async {
     if (AppIdentity.updateServerUrl.isEmpty) return null;
-    if (!(Platform.isMacOS || Platform.isWindows || Platform.isLinux)) return null;
+    final desktop = Platform.isMacOS || Platform.isWindows || Platform.isLinux;
+    if (!desktop && !(Platform.isAndroid && installer != null)) return null;
     try {
       final info = await PackageInfo.fromPlatform();
       final version = resolveCurrentVersion(info.version);
@@ -64,7 +72,8 @@ class UpdateService {
           server: Uri.parse(AppIdentity.updateServerUrl),
           appId: AppIdentity.updateAppId,
           currentVersion: version,
-          installer: platformInstaller(PlatformInfo.current()),
+          installer: installer ?? platformInstaller(PlatformInfo.current()),
+          tempRoot: tempRoot,
         ),
         policy: UpdatePolicy(PrefsUpdateStateStore(prefs)),
         isBusy: isBusy,
@@ -103,7 +112,7 @@ class UpdateService {
   /// 미니 독처럼 다이얼로그를 띄우기 애매한 화면에서 뱃지로 알리는 용도 (settings-screen.md 공통 문제).
   final ValueNotifier<bool> available = ValueNotifier(false);
 
-  /// `macos` · `windows` · `linux`. 설치 후 안내 문구를 고른다.
+  /// `macos` · `windows` · `linux` · `android`. 설치 후 안내 문구를 고른다.
   final String os;
 
   /// 앱을 시작하고 첫 화면이 뜬 뒤 이만큼 기다렸다가 확인한다.
@@ -128,7 +137,7 @@ class UpdateService {
   final Future<void> Function() _quitApp;
   final Future<void> Function(Uri url) _openUrl;
 
-  static String _currentOs() => Platform.isMacOS ? 'macos' : (Platform.isWindows ? 'windows' : 'linux');
+  static String _currentOs() => Platform.operatingSystem;
 
   /// 앱 샌드박스 안에서 도는가. 샌드박스 앱이 직접 내려받은 DMG는 "샌드박스가 만든 파일"로 표시되어 그 안의 앱이
   /// Gatekeeper에 실행을 거부당한다("응용 프로그램을 열 수 없습니다"). 그래서 이 경우 내려받기는 브라우저에 맡긴다.
@@ -323,7 +332,6 @@ class UpdateService {
       builder: (_) => UpdateDownloadDialog(updater: updater, info: info),
     );
     if (downloaded == null || !context.mounted) return;
-    final l10n = AppLocalizations.of(context);
 
     // 내려받는 사이에 일이 시작됐으면 설치하지 않는다 (설치는 앱을 종료시킨다).
     if (_busy) {
@@ -331,7 +339,12 @@ class UpdateService {
       if (context.mounted) await _showBusy(context);
       return;
     }
+    await _install(context, downloaded);
+  }
 
+  /// 받은 파일을 OS 설치기에 넘기고 다음에 할 일을 안내한다.
+  Future<void> _install(BuildContext context, DownloadedUpdate downloaded) async {
+    final l10n = AppLocalizations.of(context);
     final InstallOutcome outcome;
     try {
       outcome = await updater.install(downloaded);
@@ -350,13 +363,41 @@ class UpdateService {
     if (!context.mounted) return;
 
     switch (outcome) {
+      case InstallOutcome.needsPermission:
+        // Android: "이 출처의 앱 설치" 설정 화면이 열렸다. 허용하고 돌아오면 받은 파일로 이어서 설치한다.
+        final again = await showDialog<bool>(
+          context: context,
+          barrierDismissible: false,
+          builder: (dialogContext) => UpdateMessageDialog(
+            title: l10n.updateAndroidPermissionTitle,
+            message: l10n.updateAndroidPermissionBody(AppIdentity.displayName),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.of(dialogContext).pop(false),
+                child: Text(l10n.updateCancel),
+              ),
+              FilledButton(
+                onPressed: () => Navigator.of(dialogContext).pop(true),
+                child: Text(l10n.updateContinueInstall),
+              ),
+            ],
+          ),
+        );
+        if (!(again ?? false)) {
+          await updater.discard(downloaded);
+        } else if (context.mounted) {
+          await _install(context, downloaded);
+        }
       case InstallOutcome.openedForUser:
-        // macOS: DMG 창이 열렸다. 앱은 계속 실행된다.
+        // macOS: DMG 창, Android: 시스템 설치 화면이 열렸다. 앱은 계속 실행된다.
+        final android = os == 'android';
         await showDialog<void>(
           context: context,
           builder: (_) => UpdateMessageDialog(
-            title: l10n.updateMacosOpenedTitle,
-            message: l10n.updateMacosOpenedBody(AppIdentity.displayName),
+            title: android ? l10n.updateAndroidOpenedTitle : l10n.updateMacosOpenedTitle,
+            message: android
+                ? l10n.updateAndroidOpenedBody(AppIdentity.displayName)
+                : l10n.updateMacosOpenedBody(AppIdentity.displayName),
           ),
         );
       case InstallOutcome.installerStarted:
