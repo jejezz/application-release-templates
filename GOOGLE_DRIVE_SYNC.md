@@ -3,7 +3,7 @@
 Flutter 앱의 데이터를 사용자 본인의 Google Drive로 동기화할 때 필요한 설정과 운영 방법입니다.
 Windows, macOS, Linux, Android, iOS를 모두 다룹니다. 서버는 필요 없습니다.
 
-- 확인일: 2026-12-28. Google 콘솔의 화면 이름은 바뀔 수 있습니다.
+- 확인일: 2026-12-29. Google 콘솔의 화면 이름은 바뀔 수 있습니다.
 - 실제 예시: [notes2hub-flutter](https://github.com/jejezz/notes2hub-flutter). 아래 링크는 이 문서를 쓸 때의 커밋을 가리킵니다.
 - `MYAPP`, `MyApp`, `<owner>`는 자리표시입니다. **이 저장소는 공개이므로 실제 ID와 Secret을 적지 않습니다.**
 
@@ -13,10 +13,13 @@ Windows, macOS, Linux, Android, iOS를 모두 다룹니다. 서버는 필요 없
 >    ([10절](#10-배포-전-확인)).
 > 2. CI의 Android 빌드. 워크플로는 작성했지만 실행한 적이 없습니다.
 > 3. CI의 iOS 빌드에 Google 값을 넣는 방법. 템플릿을 바탕으로 쓴 것이고 실행한 적이 없습니다.
+> 4. 에셋 변환기([5절](#5-id와-secret의-보관과-자동-주입))의 템플릿을 macOS, Linux, iOS에서 쓰는 것. Windows PC에서 만든 Windows 앱과 Android APK에 값이
+>    들어가는 것까지 확인했습니다 (2026-12-29, Flutter 3.50.3).
 
 | 하려는 일 | 볼 곳 |
 |---|---|
 | 새 앱에 처음 적용 | 1절부터 차례로, 마지막에 [12절](#12-새-앱-적용-체크리스트) |
+| ID와 Secret을 모든 빌드에 자동으로 넣기 | [5절](#5-id와-secret의-보관과-자동-주입) |
 | 새 PC에서 빌드 | [6절](#6-로컬-pc에서-빌드) |
 | GitHub Actions로 빌드 | [7절](#7-github-actions에서-빌드) |
 | Secret 교체 | [9절](#9-secret-교체) |
@@ -133,7 +136,7 @@ macOS 보안 저장소 예시: [token_store.dart](https://github.com/jejezz/note
 
 ## 4. ID와 Secret의 이름
 
-값은 네 개입니다. 로컬 파일, GitHub 시크릿, Dart 코드에서 **모두 같은 이름**을 씁니다.
+값은 네 개이고 JSON 파일 하나에 모읍니다. `MYAPP`만 앱 이름으로 바꿉니다.
 
 | 이름 | 값 | 쓰는 빌드 |
 |---|---|---|
@@ -155,110 +158,150 @@ macOS 보안 저장소 예시: [token_store.dart](https://github.com/jejezz/note
 
 `.gitignore`에 `/dart_defines.local.json`을 **먼저** 넣습니다. 이름만 적은 `dart_defines.local.example.json`은 커밋합니다.
 
-Dart에서는 빌드할 때 들어간 값을 읽습니다.
-
-```dart
-const kGoogleClientId = String.fromEnvironment('MYAPP_GOOGLE_CLIENT_ID');
-const kGoogleClientSecret = String.fromEnvironment('MYAPP_GOOGLE_CLIENT_SECRET');
-const kGoogleDeviceClientId = String.fromEnvironment('MYAPP_GOOGLE_DEVICE_CLIENT_ID');
-const kGoogleDeviceClientSecret = String.fromEnvironment('MYAPP_GOOGLE_DEVICE_CLIENT_SECRET');
-```
-
 배포한 앱에서는 이 Secret을 꺼낼 수 있어 완전한 비밀은 아닙니다. 그래도 저장소에는 커밋하지 않습니다.
 
-## 5. ID와 Secret의 보관
+## 5. ID와 Secret의 보관과 자동 주입
 
-| 보관하는 곳 | 용도 | 넣는 방법 |
+**목표: 어떤 PC, 플랫폼, 빌드 방법으로 만들어도 앱에 ID와 Secret이 들어갑니다.** 이를 위해 두 가지를 정합니다.
+
+- **원본은 한 곳에 둡니다.** 비공개 저장소 [`jejezz/app-build-secrets`](https://github.com/jejezz/app-build-secrets)에 모든 앱의
+  값을 모읍니다. 권한이 없는 사람에게는 이 링크가 404로 보입니다.
+- **빌드 옵션에 기대지 않습니다.** `--dart-define-from-file`은 빠뜨려도 오류 없이 빌드되어 로그인이 없는 앱이 나옵니다. 대신
+  Flutter의 [에셋 변환기](https://docs.flutter.dev/ui/assets/asset-transformation)가 값을 넣습니다. 터미널, IDE, Xcode, Gradle,
+  Visual Studio, Daylight Taskbench, `package.sh`가 모두 에셋을 만들 때 변환기를 부릅니다.
+
+변환기는 다음 순서로 값을 찾습니다.
+
+| 순서 | 찾는 곳 | 쓰는 때 |
 |---|---|---|
-| **비공개 GitHub 저장소** (여러 앱이 하나를 함께 씀) | 원본. 새 PC가 여기서 받음 | `tool/build_secrets.sh push` |
-| 각 PC의 `dart_defines.local.json` | 로컬 빌드 | `tool/build_secrets.sh pull` |
-| 앱 저장소의 **Actions 시크릿** | CI 빌드 | `gh secret set` ([7절](#7-github-actions에서-빌드)) |
+| 1 | 프로젝트의 `dart_defines.local.json` | 한 번이라도 값을 받은 PC |
+| 2 | 환경 변수 `DART_DEFINES_LOCAL_JSON` (파일의 내용 전체) | GitHub Actions |
+| 3 | 비공개 저장소. git으로 받아 1번 파일로 남김 | 새 PC의 첫 빌드 |
 
-> 비공개 저장소에 `push`해도 **Actions 시크릿은 바뀌지 않습니다.** 값을 바꾸면 두 곳을 모두 고칩니다.
+값을 구하지 못하면 **release와 profile 빌드는 멈춥니다.** debug 빌드와 `flutter test`는 값 없이 계속합니다. 값 없이 release를
+만들려면 환경 변수 `GOOGLE_CLIENT_OPTIONAL=1`을 줍니다.
 
-비공개 저장소의 구조는 다음과 같습니다. 폴더 이름은 앱의 GitHub 저장소 이름과 같아야 합니다.
+### 5-1. 비공개 저장소
+
+폴더 이름은 앱의 GitHub 저장소 이름과 같아야 합니다.
 
 ```
-<owner>/app-build-secrets        (Private)
-├── first-app-flutter/dart_defines.local.json
-└── second-app-flutter/dart_defines.local.json
+jejezz/app-build-secrets        (Private)
+├── daylight-tube-flutter/dart_defines.local.json
+├── notes2hub-flutter/dart_defines.local.json
+└── <새 앱 저장소 이름>/dart_defines.local.json
 ```
 
-### 처음 준비
+값은 [build_secrets.sh](https://github.com/jejezz/notes2hub-flutter/blob/1921beb/tool/build_secrets.sh)로 주고받습니다. 앱의 `tool/`에
+그대로 복사하고, 값을 채운 PC에서 올립니다. [GitHub CLI](https://cli.github.com) 로그인(`gh auth login`)이 필요합니다.
 
-1. 비공개 저장소를 만듭니다. 이미 있으면 건너뜁니다.
-
-   ```bash
-   gh repo create <owner>/app-build-secrets --private --add-readme
-   ```
-
-2. 두 스크립트를 앱의 `tool/`에 복사합니다. 모든 앱이 같은 파일을 씁니다.
-   - [build_secrets.sh](https://github.com/jejezz/notes2hub-flutter/blob/1921beb/tool/build_secrets.sh): 값을 주고받음
-   - [flutter_local.sh](https://github.com/jejezz/notes2hub-flutter/blob/1921beb/tool/flutter_local.sh): `flutter`에 값을 붙여 실행
-3. 저장소 이름이 다르면 `build_secrets.sh`의 `STORE` 기본값을 고치거나 환경 변수 `BUILD_SECRETS_REPO`로 지정합니다.
-4. 값을 채운 PC에서 올립니다.
-
-   ```bash
-   bash tool/build_secrets.sh push
-   ```
+```bash
+bash tool/build_secrets.sh push
+```
 
 | 명령 | 하는 일 |
 |---|---|
 | `push` | 이 PC의 값을 올림. 대상이 비공개 저장소가 아니면 거부 |
 | `pull` | 값을 받음. 이 PC의 값이 다르면 멈춤 |
 | `pull --force` | 이 PC의 값을 저장소 값으로 덮어씀 |
-| `pull --missing` | 파일이 없을 때만 받음 (빌드 스크립트용) |
+| `pull --missing` | 파일이 없을 때만 받음 |
 | `status` | 이 PC와 저장소의 값이 같은지 비교 |
 
-Android 서명 키와 비밀번호도 커밋하지 않습니다. 위 스크립트는 서명 키를 다루지 않으므로 따로 백업합니다.
+다른 계정에서 쓸 때는 비공개 저장소를 앱 저장소와 **같은 소유자** 아래에 `app-build-secrets`라는 이름으로 만들고,
+`build_secrets.sh`의 `STORE` 기본값을 고칩니다.
+
+> 비공개 저장소의 값을 바꿔도 이미 파일이 있는 PC와 Actions 시크릿은 **저절로 바뀌지 않습니다** ([9절](#9-secret-교체)).
+
+### 5-2. 앱에 변환기 넣기
+
+1. [`common/google_client_asset/`](common/google_client_asset/) 폴더를 앱의 `tool/google_client_asset/`로 복사합니다. 고칠 곳은 없습니다.
+2. 내용이 `{}`뿐인 `assets/config/google_clients.json`을 만들어 커밋합니다. **여기에 값을 적지 않습니다.** 변환기는 빌드
+   결과물에만 값을 넣고 이 파일은 고치지 않습니다.
+3. `pubspec.yaml`에 연결합니다.
+
+   ```yaml
+   dev_dependencies:
+     google_client_asset:
+       path: tool/google_client_asset
+
+   flutter:
+     assets:
+       - path: assets/config/google_clients.json
+         transformers:
+           - package: google_client_asset
+             args: ["--prefix=MYAPP_GOOGLE_"]
+   ```
+
+4. 앱을 켤 때, 로그인이나 동기화를 시작하기 전에 값을 읽습니다. 앱에서는 접두사가 빠진 이름을 씁니다.
+
+   ```dart
+   import 'dart:convert';
+
+   import 'package:flutter/services.dart';
+
+   class GoogleClient {
+     const GoogleClient(this.id, this.secret);
+
+     final String id;
+     final String secret;
+
+     static GoogleClient desktop = const GoogleClient('', '');
+     static GoogleClient device = const GoogleClient('', '');
+
+     /// main()에서 WidgetsFlutterBinding.ensureInitialized() 다음에 한 번 부른다.
+     static Future<void> load() async {
+       final json = jsonDecode(await rootBundle.loadString('assets/config/google_clients.json')) as Map<String, dynamic>;
+       GoogleClient read(String prefix) => GoogleClient(
+             json['${prefix}CLIENT_ID'] as String? ?? '',
+             json['${prefix}CLIENT_SECRET'] as String? ?? '',
+           );
+       desktop = read('');
+       device = read('DEVICE_');
+     }
+
+     bool get configured => id.isNotEmpty;
+   }
+   ```
+
+이미 `String.fromEnvironment`와 `--dart-define-from-file`로 값을 넣던 앱은 위처럼 바꾸고, 빌드 스크립트와 CI에서 Google용
+dart-define을 지웁니다. 다른 용도의 dart-define은 그대로 둡니다. daylight-tube-flutter가 이 방식을 먼저 쓰고 있습니다. 데스크톱 값의
+이름이 `…_DESKTOP_CLIENT_ID`여서 변환기 사본이 이 템플릿과 조금 다릅니다.
+
+### 5-3. 서명 키
+
+Android 서명 키와 비밀번호도 커밋하지 않습니다. 위 스크립트와 변환기는 서명 키를 다루지 않으므로 따로 백업합니다.
 
 ## 6. 로컬 PC에서 빌드
 
 ### 6-1. 새 PC 준비 (PC마다 한 번)
 
-Windows에서는 Git Bash에서 실행합니다. [GitHub CLI](https://cli.github.com)가 필요합니다.
+앱 저장소를 clone하고 바로 빌드하면 됩니다. 첫 빌드가 `origin`과 같은 소유자, 같은 인증으로 비공개 저장소에서 값을 받습니다.
+단, 그 계정이 비공개 저장소를 읽을 수 있고 git에 인증이 저장되어 있어야 합니다. 빌드 중에는 로그인을 묻지 않습니다. 값을 받지
+못하면 [GitHub CLI](https://cli.github.com)로 로그인한 뒤 git에 연결합니다.
 
 ```bash
 gh auth login
 ```
 
 ```bash
-bash tool/build_secrets.sh pull
+gh auth setup-git
 ```
+
+앱 저장소가 공개이면 로그인하지 않고도 clone되므로 이 단계를 빠뜨리기 쉽습니다.
 
 ### 6-2. 빌드
 
-값은 **빌드할 때마다** 앱에 넣어야 합니다. 셋 중 편한 방법을 씁니다.
-
-- **스크립트**: 값을 자동으로 붙이고, 파일이 없으면 받아 옵니다.
-
-  ```bash
-  bash tool/flutter_local.sh run -d windows
-  ```
-
-- **Daylight Taskbench**: 프로젝트의 빌드 옵션에서 dart-define 파일 칸에 `dart_defines.local.json`을 한 번 적어 둡니다.
-- **flutter 직접 실행**: 옵션을 매번 붙입니다.
-
-  ```bash
-  flutter run -d windows --dart-define-from-file=dart_defines.local.json
-  ```
-
-> 옵션을 빠뜨려도 **빌드는 오류 없이 끝나고** Drive 기능만 꺼진 앱이 나옵니다.
+평소 쓰던 방법으로 빌드합니다. Google 값을 위한 옵션은 없습니다.
 
 | 플랫폼 | 빌드하는 PC | 명령 |
 |---|---|---|
-| Windows | Windows | `bash tool/flutter_local.sh build windows --release` |
-| macOS | Mac | `bash tool/flutter_local.sh build macos --release` |
-| Linux | Linux | `bash tool/flutter_local.sh build linux --release` |
-| Android | **같은 서명 키가 있는 PC** | `bash tool/flutter_local.sh build apk --release` |
-| iOS | Mac | `bash tool/flutter_local.sh build ipa --release` |
+| Windows | Windows | `flutter build windows --release` |
+| macOS | Mac | `flutter build macos --release` |
+| Linux | Linux | `flutter build linux --release` |
+| Android | **같은 서명 키가 있는 PC** | `flutter build apk --release` |
+| iOS | Mac | `flutter build ipa --release` |
 
-비공개 저장소처럼 [package.sh](desktop/scripts/package.sh)로 릴리스하는 앱은 스크립트의 `BUILD_ARGS`에 값 파일을 더합니다.
-그러면 패키징할 때마다 값이 들어갑니다.
-
-```bash
-BUILD_ARGS=(--dart-define-from-file=dart_defines.local.json)
-```
+[package.sh](desktop/scripts/package.sh)로 릴리스하는 앱도 스크립트를 고치지 않습니다. 값을 구하지 못하면 빌드 단계에서 멈춥니다.
 
 ### 6-3. Android: 서명 키
 
@@ -280,25 +323,15 @@ Xcode에서 팀과 서명을 설정한 뒤 `build ipa`로 만든 `build/ios/ipa/
 
 ## 7. GitHub Actions에서 빌드
 
-CI는 PC의 파일을 볼 수 없으므로 앱 저장소의 시크릿에서 값을 읽습니다.
+앱 저장소의 기본 토큰으로는 다른 비공개 저장소를 열 수 없습니다. 그래서 값 파일의 내용을 **시크릿 하나**에 넣고, 변환기가
+환경 변수로 읽게 합니다. 모든 플랫폼이 같은 시크릿을 씁니다.
 
 ### 7-1. 시크릿 등록 (앱마다 한 번)
 
-앱 저장소 폴더에서 이름마다 실행합니다. 값은 물어볼 때 붙여 넣으므로 명령 기록에 남지 않습니다.
+값 파일이 있는 PC의 앱 저장소 폴더에서 Git Bash나 터미널로 실행합니다. 값은 화면과 명령 기록에 남지 않습니다.
 
 ```bash
-gh secret set MYAPP_GOOGLE_CLIENT_ID
-```
-
-네 개를 한 번에 옮기려면 `APP`만 고쳐 Git Bash나 터미널에서 실행합니다. 값은 화면에 나오지 않습니다.
-
-```bash
-APP=MYAPP
-for n in CLIENT_ID CLIENT_SECRET DEVICE_CLIENT_ID DEVICE_CLIENT_SECRET; do
-  k="${APP}_GOOGLE_$n"
-  v="$(sed -nE "s/.*\"$k\"[[:space:]]*:[[:space:]]*\"([^\"]*)\".*/\1/p" dart_defines.local.json | tr -d '\r\n')"
-  if [ -n "$v" ]; then printf '%s' "$v" | gh secret set "$k"; else echo "$k: 값이 없습니다"; fi
-done
+gh secret set DART_DEFINES_LOCAL_JSON < dart_defines.local.json
 ```
 
 등록된 이름은 `gh secret list`로 확인합니다. 값은 다시 볼 수 없습니다.
@@ -311,38 +344,29 @@ done
 
 ### 7-2. 데스크톱
 
-[release-ci.yml](desktop/.github/workflows/release-ci.yml)의 `flutter build macos`, `windows`, `linux` 단계에 **데스크톱 값**을 붙입니다.
-원래 있던 `APP_VERSION`은 그대로 둡니다.
+[release-ci.yml](desktop/.github/workflows/release-ci.yml)의 `flutter build macos`, `windows`, `linux` 단계에 `env`를 붙입니다.
+명령은 그대로 둡니다. 시크릿이 없으면 변환기가 빌드를 멈추므로 확인 단계를 따로 두지 않습니다.
 
 ```yaml
-      - run: flutter build windows --release --dart-define=APP_VERSION=${{ env.VERSION }} --dart-define=MYAPP_GOOGLE_CLIENT_ID=${{ secrets.MYAPP_GOOGLE_CLIENT_ID }} --dart-define=MYAPP_GOOGLE_CLIENT_SECRET=${{ secrets.MYAPP_GOOGLE_CLIENT_SECRET }}
-```
-
-시크릿이 없으면 빈 값으로 빌드가 성공합니다. 빌드 앞에 확인 단계를 둡니다.
-
-```yaml
-      - name: Check Google values
-        shell: bash
+      - run: flutter build windows --release --dart-define=APP_VERSION=${{ env.VERSION }}
         env:
-          ID: ${{ secrets.MYAPP_GOOGLE_CLIENT_ID }}
-          SECRET: ${{ secrets.MYAPP_GOOGLE_CLIENT_SECRET }}
-        run: |
-          if [ -z "$ID" ] || [ -z "$SECRET" ]; then
-            echo "::error::MYAPP_GOOGLE_CLIENT_ID or MYAPP_GOOGLE_CLIENT_SECRET is missing"
-            exit 1
-          fi
+          DART_DEFINES_LOCAL_JSON: ${{ secrets.DART_DEFINES_LOCAL_JSON }}
 ```
+
+배포하지 않는 확인용 빌드나, 시크릿을 받지 못하는 포크의 PR 빌드에는 `GOOGLE_CLIENT_OPTIONAL: "1"`을 더합니다. **릴리스 빌드에는
+넣지 않습니다.**
 
 ### 7-3. Android
 
 GitHub Release에서 APK를 바로 받아 설치하는 방식입니다. notes2hub의
 [release.yml](https://github.com/jejezz/notes2hub-flutter/blob/1921beb/.github/workflows/release.yml)에 있는 `build-android` 잡을
-옮기고, `release` 잡의 `needs`에 `build-android`를 더합니다. 이 잡은 다음을 합니다.
+옮기고, `release` 잡의 `needs`에 `build-android`를 더합니다. 예시는 Google 값을 `--dart-define`으로 넣으므로, 그 값을 확인하고 넘기는 부분을 지우고
+APK 빌드 단계에 7-2의 `env`를 붙입니다. 이 잡은 다음을 합니다.
 
-1. 서명 키나 **DEVICE 값**이 없으면 멈춥니다.
+1. 서명 키가 없으면 멈춥니다. Google 값은 변환기가 확인합니다.
 2. 시크릿의 키로 `android/key.properties`를 만듭니다. 앱의 `build.gradle.kts`가 이 파일을 읽어야 합니다
    ([예시](https://github.com/jejezz/notes2hub-flutter/blob/1921beb/android/app/build.gradle.kts)).
-3. DEVICE 값을 넣어 APK를 만듭니다. 예시는 `--target-platform android-arm64`로 64비트 ARM만 만듭니다.
+3. APK를 만듭니다. 예시는 `--target-platform android-arm64`로 64비트 ARM만 만듭니다.
 4. 디버그 키로 서명됐으면 실패시키고, 인증서 지문을 실행 요약에 적습니다.
 5. 키 파일을 지웁니다.
 
@@ -353,33 +377,14 @@ base64 -w0 release.jks | gh secret set ANDROID_KEYSTORE_BASE64
 ```
 
 첫 APK를 폰에 설치하기 전에 [6-3](#6-3-android-서명-키)처럼 지문을 비교합니다. Google Play에 올리는 앱은
-[release-android.yml](mobile/.github/workflows/release-android.yml)의 빌드에 같은 DEVICE 값을 붙입니다.
+[release-android.yml](mobile/.github/workflows/release-android.yml)의 빌드 단계에 같은 `env`를 붙입니다.
 
 ### 7-4. iOS
 
 [release-ios.yml](mobile/.github/workflows/release-ios.yml)은 `flutter build ios --no-codesign`으로 먼저 빌드하고 fastlane이 서명해
-TestFlight에 올립니다. "Build Flutter iOS artifacts" 단계를 다음으로 바꿉니다. **아직 실행해 보지 않은 방법입니다.**
-
-```yaml
-      - name: Build Flutter iOS artifacts (unsigned)
-        env:
-          ID: ${{ secrets.MYAPP_GOOGLE_DEVICE_CLIENT_ID }}
-          SECRET: ${{ secrets.MYAPP_GOOGLE_DEVICE_CLIENT_SECRET }}
-          BUILD_NUMBER: ${{ inputs.build_number }}
-        run: |
-          if [ -z "$ID" ] || [ -z "$SECRET" ]; then
-            echo "::error::MYAPP_GOOGLE_DEVICE_CLIENT_ID or MYAPP_GOOGLE_DEVICE_CLIENT_SECRET is missing"
-            exit 1
-          fi
-          ARGS=(--release --no-codesign
-            "--dart-define=MYAPP_GOOGLE_DEVICE_CLIENT_ID=$ID"
-            "--dart-define=MYAPP_GOOGLE_DEVICE_CLIENT_SECRET=$SECRET")
-          if [ -n "$BUILD_NUMBER" ]; then ARGS+=("--build-number=$BUILD_NUMBER"); fi
-          flutter build ios "${ARGS[@]}"
-```
-
-fastlane은 앞 단계가 `ios/Flutter/Generated.xcconfig`에 남긴 값을 이어받을 것으로 봅니다. 첫 TestFlight 빌드에서 Google 로그인이
-보이는지 확인합니다.
+TestFlight에 올립니다. fastlane의 Xcode 빌드도 에셋을 다시 만들 수 있으므로 "Build Flutter iOS artifacts" 단계와 fastlane을 실행하는
+단계 **둘 다**에 7-2의 `env`를 붙입니다. **아직 실행해 보지 않은 방법입니다.** 첫 TestFlight 빌드에서 Google 로그인이 보이는지
+확인합니다.
 
 ### 7-5. 게시 없이 시험하기
 
@@ -390,13 +395,13 @@ fastlane은 앞 단계가 `ios/Flutter/Generated.xcconfig`에 남긴 값을 이�
 
 ```mermaid
 flowchart LR
-  G[Google Cloud<br/>클라이언트 두 개] --> P[개발 PC<br/>dart_defines.local.json]
-  P -- build_secrets.sh push --> S[(비공개 저장소)]
-  S -- build_secrets.sh pull --> Q[다른 PC]
+  G[Google Cloud<br/>클라이언트 두 개] --> P[처음 값을 넣은 PC<br/>dart_defines.local.json]
+  P -- build_secrets.sh push --> S[(jejezz/app-build-secrets<br/>비공개)]
   P -- gh secret set --> A[앱 저장소<br/>Actions 시크릿]
-  P --> L[로컬 빌드]
-  Q --> L
-  A --> C[CI 빌드]
+  P --> T[에셋 변환기]
+  S -- 첫 빌드 때 git으로 받음 --> T
+  A -- 환경 변수 --> T
+  T --> B[모든 플랫폼의 앱]
 ```
 
 ## 9. Secret 교체
@@ -405,8 +410,8 @@ flowchart LR
 
 1. 클라이언트 화면에서 **Add Secret**으로 새 Secret을 만들고 바로 복사합니다.
 2. 한 PC의 `dart_defines.local.json`을 고치고 `bash tool/build_secrets.sh push`를 실행합니다.
-3. 앱 저장소의 Actions 시크릿도 고칩니다 (7-1).
-4. 다른 PC에서 `bash tool/build_secrets.sh pull --force`를 실행합니다.
+3. 같은 PC에서 Actions 시크릿도 다시 등록합니다 (7-1).
+4. 이미 값 파일이 있는 다른 PC에서 `bash tool/build_secrets.sh pull --force`를 실행합니다.
 5. 새 빌드를 배포하고 **모든 기기를 업데이트합니다.**
 6. 예전 Secret을 **Disable** 하고, 문제가 없으면 삭제합니다.
 
@@ -423,13 +428,15 @@ flowchart LR
 
 2번이나 3번이 되지 않으면 **모든 플랫폼이 기기용(TVs and Limited Input devices) 클라이언트 하나를 쓰도록** 바꿉니다. 데스크톱도
 코드 입력으로 로그인하게 됩니다. 이미 로그인한 데스크톱은 다시 로그인해야 하고, 데스크톱용 클라이언트로 만든 파일은 새 로그인에서
-보이지 않을 수 있으므로 **배포하기 전에** 결정합니다.
+보이지 않을 수 있으므로 **배포하기 전에** 결정합니다. 이때 변환기의 `_required`에는 `DEVICE_` 두 개만 남깁니다.
 
 ## 11. 문제 해결
 
 | 증상 | 원인과 해결 |
 |---|---|
-| 앱에 Google Drive가 보이지 않음 | 값 없이 빌드함. 로컬은 6-2, CI는 7절 |
+| 앱에 Google Drive가 보이지 않음 | 값 없이 만든 debug 빌드이거나 `GOOGLE_CLIENT_OPTIONAL=1`로 빌드함. 5절 |
+| 빌드가 `Google sign-in values are missing`으로 멈춤 | 이어서 나오는 이유를 봄. 로컬은 6-1, CI는 7-1 |
+| Secret을 바꿨는데 예전 값으로 빌드됨 | 그 PC에 예전 파일이 남음. `pull --force` (9절) |
 | `client_secret is missing` | Secret을 넣지 않음 |
 | 폰에서 `invalid_client` | 클라이언트 유형이 TVs and Limited Input devices가 아니거나 Secret이 틀림 |
 | `redirect_uri_mismatch` | 데스크톱 클라이언트의 유형이 Desktop app이 아님 |
@@ -448,10 +455,12 @@ flowchart LR
 - [ ] 브랜딩을 채우고, 범위는 `drive.file` 하나만 넣고, 프로덕션으로 게시
 - [ ] 같은 프로젝트에 Desktop app과 TVs and Limited Input devices 클라이언트를 만듦
 - [ ] `.gitignore`에 `/dart_defines.local.json`을 넣고 견본 파일을 커밋
-- [ ] `tool/build_secrets.sh`와 `tool/flutter_local.sh`를 복사하고 `push`
+- [ ] `tool/build_secrets.sh`를 복사하고 `jejezz/app-build-secrets`에 `push`
+- [ ] 에셋 변환기를 넣고 `pubspec.yaml`에 연결 (5-2)
+- [ ] `dart_defines.local.json`을 다른 곳으로 옮기고 release로 빌드해, 값을 스스로 받는지 확인
 - [ ] 플랫폼별 설정 (3-2)
 - [ ] 동기화 규칙 (3-3)
-- [ ] Actions 시크릿 네 개 등록, 플랫폼에 맞는 값을 워크플로에 연결
+- [ ] Actions 시크릿 `DART_DEFINES_LOCAL_JSON`을 등록하고 빌드 단계에 연결 (7절)
 - [ ] Android 배포용 서명 키를 정하고 백업
 - [ ] PC와 폰 사이에서 데이터가 서로 보이는지 확인 (10절)
 
