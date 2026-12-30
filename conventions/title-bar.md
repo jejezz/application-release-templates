@@ -82,6 +82,8 @@ Windows의 "확인"은 daylight-darkroom-avalonia 기준입니다. 이 저장소
   - OS 기본값(`DWMWA_COLOR_DEFAULT`)으로도 두지 않습니다. 강조색 테두리가 나올 수 있습니다.
   - 앱의 강한 구분선이 위 값(흰색 20%, 검은색 14%)보다 진하거나 `outline`에 다른 색을 넣은
     앱은 테두리에만 위 값을 씁니다(Avalonia `line:`, Flutter `stroke:`).
+  - 앱 안의 "고대비" 색 구성은 예외입니다. 그 구성의 구분선 색(다크는 순백, 라이트는 순흑)을
+    테두리에도 그대로 씁니다. 경계가 가장 뚜렷해야 하는 구성입니다.
   - 구분선 색을 찾지 못하면 면의 색으로 둡니다.
 - **면의 색은 창이 활성이든 아니든 같습니다.** 활성 여부는 글자색과 OS의 그림자가 알려
   줍니다. 전에 쓰던 포커스 물들임(`FocusTint`)은 없앱니다.
@@ -209,7 +211,7 @@ OS 제목 표시줄이 없는 창(도킹 바, 스낵바, 틀 없는 대화상자
 
 - [ ] 라이트·다크와 색 구성을 바꾸면 제목 표시줄이 앱 바와 함께 바뀌고 이음매가 없다
 - [ ] 다른 창을 눌러도 면의 색은 그대로이고 창 단추만 옅어진다
-- [ ] 다크에서 창 둘레에 순백의 밝은 띠가 없다
+- [ ] 다크에서 창 둘레에 순백의 밝은 띠가 없다 (앱 안의 "고대비" 색 구성은 순백이 맞다)
 - [ ] 어두운 창끼리 겹쳐도 경계가 보인다. 최대화하면 테두리 선이 없다
 - [ ] 작업 표시줄과 Alt+Tab에 창 이름이 나온다. 앱 바가 없는 창은 제목이 보인다
 - [ ] 창을 좁히면 앱 이름이 접히고 파일 이름이 남는다
@@ -221,9 +223,16 @@ OS 제목 표시줄이 없는 창(도킹 바, 스낵바, 틀 없는 대화상자
 | 앱 | 상태 |
 |---|---|
 | video-insight-avalonia | 적용 (테두리 색의 기준. Windows만, `VideoInsight.Desktop/TitleBar.cs`) |
-| daylight-darkroom-avalonia | 적용 (모습의 기준. Windows만, `Platform/WindowsTitleBar.cs`). 테두리는 아직 면의 색 |
-| daylight-s-rack-flutter, daylight-taskbench, daylight-terminal-flutter, daylight-tube-flutter, notes2hub-flutter | 템플릿 적용. 테두리는 아직 면의 색 |
-| 그 밖의 데스크톱 앱 | 미적용이거나 일부만 적용. 앱의 코드로 판단합니다 |
+| daylight-darkroom-avalonia | 적용 (모습의 기준. Windows만, `Platform/WindowsTitleBar.cs`). 구분선이 규약보다 진해 테두리만 `AppWindowLine`을 씁니다 |
+| daylight-commander-avalonia, daylight-compare-avalonia, jacksbean-avalonia | 템플릿 적용 |
+| daylight-broom-flutter, daylight-s-rack-flutter, daylight-taskbench, daylight-terminal-flutter, daylight-tube-flutter, notes2hub-flutter | 템플릿 적용 |
+| allwinner-flashing-tool-macos, android-analyzer-flutter, bank-service-killer, code-profiler-flutter, daylight-hwp-flutter, daylight-notebook-flutter, daylight-pdf-flutter, dove-zip-flutter, lab-daemon-flutter, rs485-pc-emulator-flutter, snapdock-flutter, startstory-flutter | 템플릿 적용 |
+| daylight-sound-lab-flutter, kamailio-sip-client-flutter | 템플릿 적용. 앱 바에 앱 이름이 없어 제목은 숨기지 않습니다 |
+| pocket-orrery-flutter | 대상 아님 (틀 없는 시계 창) |
+
+각 앱의 `staging` 기준입니다. 2026-12-30에 고친 것은 정적 분석·시험·Windows 빌드까지 했고,
+테두리 색을 실제 창에서 잰 것은 video-insight-avalonia뿐입니다. 앱마다 다르게 한 점은 그 앱의
+CLAUDE.md에 있습니다.
 
 ## 다른 앱에 적용할 때 전달할 문구
 
@@ -235,7 +244,8 @@ OS 제목 표시줄이 없는 창(도킹 바, 스낵바, 틀 없는 대화상자
 규약: https://github.com/jejezz/application-release-templates/blob/main/conventions/title-bar.md
 main에 아직 없으면 staging 브랜치에서 읽어. 이 PC에는 클론이
 D:\01.Work\01.Projects\13.FlutterProject\application-release-templates 에 있으니
-`git show staging:conventions/title-bar.md`처럼 읽기만 하고 그 저장소는 고치지 마.
+거기서 `git fetch origin`을 한 뒤 `git show origin/staging:conventions/title-bar.md`처럼
+읽기만 하고 그 저장소의 파일과 브랜치는 고치지 마. 로컬 staging은 오래됐을 수 있어.
 
 1. 규약 전체와 이 앱의 CLAUDE.md를 먼저 읽고, 이 앱의 창을 모두 찾아 창마다
    (제목 표시줄 유무, 바로 아래 면의 색, 제목을 숨길지)를 표로 보여줘.
