@@ -645,7 +645,10 @@ class Audit:
             self.add('ui.window', a, 'fail', 'window size not set with window_manager', 'WindowOptions(size, minimumSize, title)', doc)
         if 'FocusTint' in lib:
             self.add('ui.focus-tint', a, 'warn', 'FocusTint used (dropped 2026-12-27)', 'remove it from every AppBar', 'title-bar.md')
-        if 'applyTitleBarStyle' in lib:
+        if re.search(r'typedef TitleBarColors = \((?:(?!border)[^)])*\);', lib):
+            self.add('ui.title-bar', a, 'warn', 'window border has the title bar color (changed 2026-12-30)',
+                     'copy title_bar_style.dart and the runner files again, all together', 'title-bar.md')
+        elif 'applyTitleBarStyle' in lib:
             self.add('ui.title-bar', a, 'pass', 'title bar painted like the app bar')
         else:
             self.add('ui.title-bar', a, 'warn', 'title bar not matched to the app bar',
