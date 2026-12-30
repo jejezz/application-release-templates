@@ -645,7 +645,21 @@ class Audit:
             self.add('ui.window', a, 'fail', 'window size not set with window_manager', 'WindowOptions(size, minimumSize, title)', doc)
         if 'FocusTint' in lib:
             self.add('ui.focus-tint', a, 'warn', 'FocusTint used (dropped 2026-12-27)', 'remove it from every AppBar', 'title-bar.md')
-        if re.search(r'typedef TitleBarColors = \((?:(?!border)[^)])*\);', lib):
+        # setStyle's argument count changed on 2026-12-30 (4 → 5, border added). A runner
+        # expecting another count answers bad-args and the title bar is not painted at all.
+        m = re.search(r'typedef TitleBarColors = \(([^)]*)\);', lib)
+        sent = (5 if 'border' in m.group(1) else 4) if m else None
+        stale = []
+        for platform, rel, count in (
+                ('windows', 'windows/runner/title_bar.cpp', r'args->size\(\)\s*!=\s*(\d+)'),
+                ('macos', 'macos/Runner/MainFlutterWindow.swift', r'(?s)app/title_bar.*?args\.count\s*==\s*(\d+)')):
+            n = re.search(count, self.read(rel)) if platform in self.platforms else None
+            if sent and n and int(n.group(1)) != sent:
+                stale.append(rel)
+        if stale:
+            self.add('ui.title-bar', a, 'fail', f'setStyle arguments differ from title_bar_style.dart: {", ".join(stale)}',
+                     'copy title_bar_style.dart and the runner files again, all together', 'title-bar.md')
+        elif sent == 4:
             self.add('ui.title-bar', a, 'warn', 'window border has the title bar color (changed 2026-12-30)',
                      'copy title_bar_style.dart and the runner files again, all together', 'title-bar.md')
         elif 'applyTitleBarStyle' in lib:
