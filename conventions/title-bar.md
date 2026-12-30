@@ -221,9 +221,16 @@ OS 제목 표시줄이 없는 창(도킹 바, 스낵바, 틀 없는 대화상자
 | 앱 | 상태 |
 |---|---|
 | video-insight-avalonia | 적용 (테두리 색의 기준. Windows만, `VideoInsight.Desktop/TitleBar.cs`) |
-| daylight-darkroom-avalonia | 적용 (모습의 기준. Windows만, `Platform/WindowsTitleBar.cs`). 테두리는 아직 면의 색 |
-| daylight-s-rack-flutter, daylight-taskbench, daylight-terminal-flutter, daylight-tube-flutter, notes2hub-flutter | 템플릿 적용. 테두리는 아직 면의 색 |
-| 그 밖의 데스크톱 앱 | 미적용이거나 일부만 적용. 앱의 코드로 판단합니다 |
+| daylight-darkroom-avalonia | 적용 (모습의 기준. Windows만, `Platform/WindowsTitleBar.cs`). 구분선이 규약보다 진해 테두리만 `AppWindowLine`을 씁니다 |
+| daylight-commander-avalonia, daylight-compare-avalonia, jacksbean-avalonia | 템플릿 적용 |
+| daylight-broom-flutter, daylight-s-rack-flutter, daylight-taskbench, daylight-terminal-flutter, daylight-tube-flutter, notes2hub-flutter | 템플릿 적용 |
+| allwinner-flashing-tool-macos, android-analyzer-flutter, bank-service-killer, code-profiler-flutter, daylight-hwp-flutter, daylight-notebook-flutter, daylight-pdf-flutter, dove-zip-flutter, lab-daemon-flutter, rs485-pc-emulator-flutter, snapdock-flutter, startstory-flutter | 템플릿 적용 |
+| daylight-sound-lab-flutter, kamailio-sip-client-flutter | 템플릿 적용. 앱 바에 앱 이름이 없어 제목은 숨기지 않습니다 |
+| pocket-orrery-flutter | 대상 아님 (틀 없는 시계 창) |
+
+각 앱의 `staging` 기준입니다. 2026-12-30에 고친 것은 정적 분석·시험·Windows 빌드까지 했고,
+테두리 색을 실제 창에서 잰 것은 video-insight-avalonia뿐입니다. 앱마다 다르게 한 점은 그 앱의
+CLAUDE.md에 있습니다.
 
 ## 다른 앱에 적용할 때 전달할 문구
 
