@@ -31,7 +31,8 @@ OS가 그리는 제목 표시줄과 그 아래 앱 바를 **한 색으로 이어
 
 Windows의 "확인"은 daylight-darkroom-avalonia 기준입니다. 이 저장소의 템플릿은 그 코드를
 일반화한 것으로, 2026-12-27에 빌드(Avalonia 12.1.5, Flutter 3.50.3 Windows)와 색 계산
-시험까지만 했습니다.
+시험까지만 했습니다. 테두리 색은 video-insight-avalonia의 실제 창에서 쟀습니다(2026-12-30,
+활성 창). 비활성 창, 대화상자, "고대비" 색 구성의 테두리는 재지 않았습니다.
 
 ### macOS: 적용한다
 
@@ -71,8 +72,17 @@ Windows의 "확인"은 daylight-darkroom-avalonia 기준입니다. 이 저장소
   표는 기본값입니다. 앱의 실제 면이 다르면 실제 면을 따릅니다.
 - 글자색은 활성일 때 본문색(`AppTextHi` / `onSurface`), 비활성일 때 보조색
   (`AppTextMid` / `onSurfaceVariant`)입니다. Windows에서는 창 단추의 그림도 이 색입니다.
-- 창 테두리는 제목 표시줄과 **같은 색**입니다. 구분선 색을 주면 어두운 테마에서 창 둘레에
-  밝은 띠가 보입니다.
+- 창 테두리(Windows 11)는 **강한 구분선 색**(`AppStrokeStrong` / `AppColors.strokeStrong`·
+  `strokeStrongLight`, 테마에서는 `colorScheme.outline`)을 제목 표시줄 면의 색 위에 **섞은
+  불투명한 색**입니다. 다크는 면 `#151D27` 위에 흰색 20% → `#444A52`, 라이트는 면 `#FFFFFF`
+  위에 검은색 14% → `#DBDBDB`입니다(2026-12-30 확정).
+  - 면과 같은 색으로 두지 않습니다. 어두운 창끼리 겹치면 1px 경계가 사라집니다.
+  - 반투명한 색을 그대로 넘기지 않습니다. DWM은 투명도를 버리므로 반투명한 흰색이 순백이
+    되어 창 둘레에 밝은 띠로 보입니다.
+  - OS 기본값(`DWMWA_COLOR_DEFAULT`)으로도 두지 않습니다. 강조색 테두리가 나올 수 있습니다.
+  - 앱의 강한 구분선이 위 값(흰색 20%, 검은색 14%)보다 진하거나 `outline`에 다른 색을 넣은
+    앱은 테두리에만 위 값을 씁니다(Avalonia `line:`, Flutter `stroke:`).
+  - 구분선 색을 찾지 못하면 면의 색으로 둡니다.
 - **면의 색은 창이 활성이든 아니든 같습니다.** 활성 여부는 글자색과 OS의 그림자가 알려
   줍니다. 전에 쓰던 포커스 물들임(`FocusTint`)은 없앱니다.
 - Windows 고대비 테마가 켜져 있으면 칠하지 않습니다(`DWMWA_COLOR_DEFAULT`로 되돌림).
@@ -119,6 +129,8 @@ OS 제목 표시줄이 없는 창(도킹 바, 스낵바, 틀 없는 대화상자
    TitleBarStyle.Attach(this, "AppBg");                       // 설정·라이선스 창
    TitleBarStyle.Attach(this, "AppSurfaceHi");                // DialogBase
    ```
+   테두리는 `AppStrokeStrong` 리소스로 정해집니다. 이 색이 §1의 값보다 진한 앱은 §1의 값을
+   담은 리소스(예: `AppWindowLine`)를 따로 두고 `line: "AppWindowLine"`으로 넘깁니다.
 3. 주 창의 앱 바를 §3대로 고칩니다. 파일 이름은 `TitleBarStyle.HidesTitle`일 때만 보입니다.
    ```xml
    <Grid x:Name="TitleArea" ColumnDefinitions="Auto,Auto,*" Margin="0,0,12,0" ClipToBounds="True" Background="Transparent">
@@ -178,9 +190,16 @@ OS 제목 표시줄이 없는 창(도킹 바, 스낵바, 틀 없는 대화상자
    부릅니다. 설정이 바뀔 때와 `didChangePlatformBrightness`에서 함께 불려야 합니다
    ([`../common/lib/main.dart`](../common/lib/main.dart)의 `_syncTitleBar`). 앱 바에 배경색을
    따로 준 앱은 `background:`로 넘기고, 앱 바가 없는 창은 `hideTitle: false`입니다.
+   테두리는 `colorScheme.outline`으로 정해집니다. 테마의 `outline`이 `strokeStrong`이
+   아니면 `stroke:`로 넘깁니다.
 7. 모든 `AppBar`에서 `flexibleSpace: const FocusTint()`를 빼고 `lib/window/focus_tint.dart`를
    지웁니다. 첫 화면의 앱 바에 32px 아이콘과 앱 이름을 두고, 문서를 여는 앱은
    `titleBarHidesTitle`일 때 파일 이름도 보입니다.
+
+**이미 적용한 앱을 새 템플릿으로 올릴 때**는 `title_bar_style.dart`, `title_bar.cpp`,
+`title_bar.h`, `TitleBarStyle.swift`를 **함께** 바꿉니다. `setStyle`의 인자가
+`[caption, activeText, inactiveText, border, hideTitle]` 다섯 개로 늘어서(2026-12-30),
+한쪽만 바꾸면 러너가 `bad-args`로 거절하고 제목 표시줄이 칠해지지 않습니다.
 
 `showDialog`의 어두운 막은 제목 표시줄을 덮지 못합니다. 그대로 둡니다.
 
@@ -190,19 +209,21 @@ OS 제목 표시줄이 없는 창(도킹 바, 스낵바, 틀 없는 대화상자
 
 - [ ] 라이트·다크와 색 구성을 바꾸면 제목 표시줄이 앱 바와 함께 바뀌고 이음매가 없다
 - [ ] 다른 창을 눌러도 면의 색은 그대로이고 창 단추만 옅어진다
-- [ ] 다크에서 창 둘레에 밝은 띠가 없다
+- [ ] 다크에서 창 둘레에 순백의 밝은 띠가 없다
+- [ ] 어두운 창끼리 겹쳐도 경계가 보인다. 최대화하면 테두리 선이 없다
 - [ ] 작업 표시줄과 Alt+Tab에 창 이름이 나온다. 앱 바가 없는 창은 제목이 보인다
 - [ ] 창을 좁히면 앱 이름이 접히고 파일 이름이 남는다
 - [ ] Windows 고대비 테마를 켜면 OS 색으로 돌아가고, 끄면 다시 칠해진다
 - [ ] macOS: 전체 화면에 들어갔다 나온 뒤에도 색이 맞고, 신호등 단추와 끌기가 된다
 
-## 현재 상태 (2026-12-27)
+## 현재 상태 (2026-12-30)
 
 | 앱 | 상태 |
 |---|---|
-| daylight-darkroom-avalonia | 적용 (기준 구현, Windows만. `Platform/WindowsTitleBar.cs`) |
-| dove-zip-flutter | 일부 적용. 색을 `FocusTint`와 섞으므로 §1에 맞춰 물들임을 빼야 한다 |
-| 그 밖의 데스크톱 앱 | 미적용 |
+| video-insight-avalonia | 적용 (테두리 색의 기준. Windows만, `VideoInsight.Desktop/TitleBar.cs`) |
+| daylight-darkroom-avalonia | 적용 (모습의 기준. Windows만, `Platform/WindowsTitleBar.cs`). 테두리는 아직 면의 색 |
+| daylight-s-rack-flutter, daylight-taskbench, daylight-terminal-flutter, daylight-tube-flutter, notes2hub-flutter | 템플릿 적용. 테두리는 아직 면의 색 |
+| 그 밖의 데스크톱 앱 | 미적용이거나 일부만 적용. 앱의 코드로 판단합니다 |
 
 ## 다른 앱에 적용할 때 전달할 문구
 
