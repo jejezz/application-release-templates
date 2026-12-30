@@ -27,13 +27,14 @@ static partial class TitleBarStyle
     /// <summary>창의 생성자에서 한 번 부른다.</summary>
     /// <param name="background">제목 표시줄 바로 아래에 닿는 면의 색 리소스 (예: <c>AppSurface</c>).</param>
     /// <param name="hideTitle">앱 바에 같은 이름이 있어 제목·아이콘을 숨긴다. 앱 바가 없는 창은 <c>false</c>.</param>
-    public static void Attach(Window window, string background, bool hideTitle = false)
+    /// <param name="line">면 위에 섞어 창 테두리로 쓸 구분선 색 리소스 (Windows 11).</param>
+    public static void Attach(Window window, string background, bool hideTitle = false, string line = "AppStrokeStrong")
     {
         if (!HidesTitle || window.TryGetPlatformHandle() is null) return; // Linux, 헤드리스 시험
         bool queued = false, closed = false;
         void Apply()
         {
-            if (!closed) Paint(window, background, hideTitle);
+            if (!closed) Paint(window, background, line, hideTitle);
         }
         // 테마를 바꾸면 리소스가 하나씩 여러 번 바뀐다. 다 바뀐 뒤에 한 번만 칠한다
         void Queue()
@@ -62,9 +63,9 @@ static partial class TitleBarStyle
         };
     }
 
-    static void Paint(Window window, string background, bool hideTitle)
+    static void Paint(Window window, string background, string line, bool hideTitle)
     {
-        var colors = ColorsFor(window, background, window.IsActive);
+        var colors = ColorsFor(window, background, line, window.IsActive);
         if (OperatingSystem.IsWindows())
         {
             if (window.TryGetPlatformHandle() is { HandleDescriptor: "HWND" } h) PaintWindows(h.Handle, colors, hideTitle);
@@ -76,9 +77,18 @@ static partial class TitleBarStyle
         }
     }
 
-    /// <summary>제목 표시줄의 면과 글자색. 리소스가 없으면 null (OS 기본색으로 둔다).</summary>
-    internal static (Color Caption, Color Text)? ColorsFor(Window window, string background, bool active) =>
-        ColorOf(window, background) is { } back && ColorOf(window, active ? "AppTextHi" : "AppTextMid") is { } fore ? (back, fore) : null;
+    /// <summary>제목 표시줄의 면과 글자색, 창 테두리색. 면이나 글자색이 없으면 null (OS 기본색으로 둔다).</summary>
+    internal static (Color Caption, Color Text, Color Border)? ColorsFor(Window window, string background, string line, bool active) =>
+        ColorOf(window, background) is { } back && ColorOf(window, active ? "AppTextHi" : "AppTextMid") is { } fore
+            ? (back, fore, ColorOf(window, line) is { } stroke ? Over(stroke, back) : back)
+            : null;
+
+    /// <summary>반투명한 색을 불투명한 면 위에 놓았을 때 보이는 색.</summary>
+    internal static Color Over(Color top, Color under)
+    {
+        byte Mix(byte t, byte u) => (byte)((t * top.A + u * (255 - top.A) + 127) / 255);
+        return Color.FromRgb(Mix(top.R, under.R), Mix(top.G, under.G), Mix(top.B, under.B));
+    }
 
     static Color? ColorOf(Window window, string key) =>
         window.TryFindResource(key, window.ActualThemeVariant, out var v) && v is ISolidColorBrush b ? b.Color : null;
@@ -86,18 +96,19 @@ static partial class TitleBarStyle
     // ---- Windows ----
 
     [SupportedOSPlatform("windows")]
-    static void PaintWindows(nint hwnd, (Color Caption, Color Text)? colors, bool hideTitle)
+    static void PaintWindows(nint hwnd, (Color Caption, Color Text, Color Border)? colors, bool hideTitle)
     {
-        uint caption = DefaultColor, text = DefaultColor;
+        uint caption = DefaultColor, text = DefaultColor, border = DefaultColor;
         if (colors is { } c && !HighContrast())
         {
             caption = ToColorRef(c.Caption);
             text = ToColorRef(c.Text); // 창 단추의 그림도 이 색을 따른다
+            // 면과 같은 색이면 어두운 창끼리 겹쳤을 때 경계가 사라진다. DWM은 투명도를 버리므로(반투명한 흰색이 순백이 된다) 섞은 색이다
+            border = ToColorRef(c.Border);
         }
         _ = DwmSetWindowAttribute(hwnd, CaptionColor, caption, sizeof(uint));
         _ = DwmSetWindowAttribute(hwnd, TextColor, text, sizeof(uint));
-        // 구분선 색을 주면 어두운 테마에서 창 둘레에 밝은 띠가 보인다. 제목 표시줄과 같은 색으로 둔다
-        _ = DwmSetWindowAttribute(hwnd, BorderColor, caption, sizeof(uint));
+        _ = DwmSetWindowAttribute(hwnd, BorderColor, border, sizeof(uint));
         if (!hideTitle) return;
         var options = new ThemeOptions { Flags = NoCaption | NoIcon, Mask = NoCaption | NoIcon };
         _ = SetWindowThemeAttribute(hwnd, NonClient, options, (uint)Marshal.SizeOf<ThemeOptions>());

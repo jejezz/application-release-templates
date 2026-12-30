@@ -132,7 +132,7 @@ dependencies:
   잘리지 않도록).
 - 마지막 창 크기와 위치를 기억하는 것은 선택 사항입니다. 마지막에 쓰던 모니터를
   기억하는 것은 [window-placement.md](window-placement.md)의 규칙을 따릅니다.
-- 제목 표시줄은 OS가 그리게 두고 색만 앱 바와 맞춥니다
+- 제목 표시줄은 OS가 그리게 두고 색만 앱 바와 맞춥니다. 창 테두리는 강한 구분선 색입니다
   ([title-bar.md](title-bar.md)). 창의 밝기는 [theming.md](theming.md)에 있습니다.
 
 ### 6. 화면 구조와 상태
