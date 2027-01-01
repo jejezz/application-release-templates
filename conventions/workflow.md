@@ -28,6 +28,8 @@ Taskbench](https://github.com/jejezz/daylight-taskbench)에서 합니다.**
 - 다른 쪽 파일도 함께 둘 수 있습니다. 둘 다 저절로 돌지 않고, Daylight
   Taskbench가 공개 여부에 맞는 쪽을 기본으로 고르며 사용자가 저장소별로 바꿀
   수 있습니다. 두 파일이 다 있으면 패키징 단계를 함께 고칩니다.
+- 비공개 저장소는 Windows 설치 파일만 GitHub에서 만들 수 있습니다 (아래 "비공개
+  저장소의 예외").
 - 앱의 `CLAUDE.md`에 쓰는 방식을 적습니다.
 - 태그 push로 게시하는 데스크톱 워크플로는 쓰지 않습니다. `package.sh --upload`는
   그런 워크플로가 있으면 멈춥니다.
@@ -59,6 +61,27 @@ Taskbench](https://github.com/jejezz/daylight-taskbench)에서 합니다.**
   태그와 다르면 멈춥니다.
 - `SHA256SUMS.txt`는 하나이고, 각 OS는 자기 줄만 갱신합니다.
 
+### 비공개 저장소의 예외: 원할 때만 Windows를 GitHub에서
+
+비공개 저장소의 기본은 그대로 **로컬**입니다. Windows PC를 쓰기 어려울 때만
+[`build-windows.yml`](../desktop/.github/workflows/build-windows.yml)을 **손으로**
+실행합니다 (2027-01-02에 정함).
+
+```bash
+gh workflow run build-windows.yml --ref <브랜치 또는 vX.Y.Z>
+```
+
+- Windows만 빌드합니다. macOS 러너는 비싸므로 macOS는 로컬로 만듭니다.
+- 빌드는 `scripts/package.sh`가 합니다. 워크플로에 빌드 명령을 따로 적지
+  않습니다.
+- `push`·`schedule` 트리거를 두지 않고, 태그와 릴리스를 만들거나 바꾸지
+  않습니다. 결과는 5일 뒤 지워지는 아티팩트 `windows-installer` 하나입니다.
+- 브랜치에서 만든 파일 이름에는 커밋이 들어갑니다. **릴리스에는 그 태그에서
+  실행해 만든 파일만** 올리고, `SHA256SUMS.txt`에 줄을 더합니다 (Daylight
+  Taskbench가 커밋을 확인하고 올립니다).
+- 워크플로가 기본 브랜치에 있어야 실행할 수 있습니다.
+- 공개 저장소에는 두지 않습니다. `release-ci.yml`이 모든 OS를 빌드합니다.
+
 모바일(TestFlight / Play)은 이 선택의 대상이 아니며 태그로 CI가 올립니다.
 
 ## GitHub Actions
@@ -84,6 +107,7 @@ Taskbench](https://github.com/jejezz/daylight-taskbench)에서 합니다.**
 - 데스크톱(`release-ci.yml`)은 `workflow_dispatch`만 씁니다. boolean 입력
   `publish`(기본 `false`)가 켜져 있고 태그에서 실행했을 때만 게시합니다
   ([tagging.md](tagging.md) §3). `push: tags`는 두지 않습니다.
+- 비공개 저장소의 `build-windows.yml`도 `workflow_dispatch`만 씁니다.
 - 모바일은 `push: tags: ["v*.*.*"]`로 트리거하고, `workflow_dispatch`(build
   number 덮어쓰기용)를 허용합니다.
 
