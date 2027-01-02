@@ -1,0 +1,85 @@
+name: Build Windows
+
+# From jejezz/application-release-templates desktop/ @ conventions-v1.
+#
+# For a PRIVATE repository, next to scripts/package.sh: build the Windows
+# installer on GitHub when no Windows PC is at hand (conventions/workflow.md).
+# A public repository does not need it — release-ci.yml builds every OS there.
+#
+# Runs only by hand, and only on Windows: a private repository pays for Actions
+# minutes beyond the plan's allowance. It never creates or changes a tag or a
+# release; it leaves one artifact, `windows-installer`, that expires by itself.
+#
+#   gh workflow run build-windows.yml --ref <branch or vX.Y.Z>
+#   gh run download <run id> --name windows-installer
+#
+#   branch  <FileName>-<version>-<commit>-windows-x64-setup.exe  (to test)
+#   tag     <FileName>-<version>-windows-x64-setup.exe           (to release)
+#
+# GitHub only starts it once this file is on the default branch. Daylight
+# Taskbench recognises it by its file name and the artifact by its name: keep
+# both.
+#
+# Everything about the build itself (Flutter version, dart-defines, extra
+# steps, a Flutter app in a subfolder) comes from scripts/package.sh. Tools its
+# app_tools block asks for beyond Flutter and Inno Setup are installed here.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    # A hung build must not eat the month's minutes.
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Read the pinned Flutter version
+        id: pin
+        run: |
+          VERSION=$(sed -n -E 's/^FLUTTER_VERSION="([^"]+)".*/\1/p' scripts/package.sh | head -1)
+          test -n "$VERSION" || { echo "::error::no FLUTTER_VERSION in scripts/package.sh"; exit 1; }
+          echo "flutter=$VERSION" >> "$GITHUB_OUTPUT"
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ steps.pin.outputs.flutter }}
+          cache: true
+
+      - name: Install Inno Setup
+        run: choco install innosetup --no-progress -y
+
+      - name: Build and package
+        run: bash scripts/package.sh
+
+      # package.sh names the file for a release. Only a tag build may keep that
+      # name; a branch build gets its commit, so the two cannot be mixed up.
+      - name: Name the installer
+        run: |
+          shopt -s nullglob
+          FILES=(dist/*-windows-x64-setup.exe)
+          [ "${#FILES[@]}" -eq 1 ] || { echo "::error::expected one installer in dist/, found ${#FILES[@]}"; exit 1; }
+          FILE="${FILES[0]}"
+          if [ "$GITHUB_REF_TYPE" = "tag" ]; then
+            case "$FILE" in
+              *"-${GITHUB_REF_NAME#v}-windows-x64-setup.exe") ;;
+              *) echo "::error::tag $GITHUB_REF_NAME does not match pubspec.yaml ($FILE)"; exit 1 ;;
+            esac
+          else
+            mv "$FILE" "${FILE%-windows-x64-setup.exe}-${GITHUB_SHA:0:7}-windows-x64-setup.exe"
+          fi
+          ls -l dist
+
+      # Private artifacts count against the storage allowance.
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-installer
+          path: dist/*-windows-x64-setup.exe
+          if-no-files-found: error
+          retention-days: 5

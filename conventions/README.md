@@ -23,7 +23,7 @@
 | 폴더 | 내용 |
 |---|---|
 | [`../common/`](../common/) | 모든 앱: 정보 창, `app_identity.dart`, 추가 라이선스 등록, ARB 키, 아이콘 생성 스크립트, 버전 올림 스크립트, README 템플릿과 스크린샷·GIF 도구 |
-| [`../desktop/`](../desktop/) | macOS/Windows/Linux CI 워크플로(`release-ci.yml`, 공개 저장소)와 로컬 패키징 스크립트(비공개 저장소), Inno Setup 스크립트, Linux `install.sh`, 릴리스 노트 헤더 |
+| [`../desktop/`](../desktop/) | macOS/Windows/Linux CI 워크플로(`release-ci.yml`, 공개 저장소)와 로컬 패키징 스크립트(비공개 저장소), Windows만 CI로 빌드하는 선택 워크플로(`build-windows.yml`, 비공개 저장소), Inno Setup 스크립트, Linux `install.sh`, 릴리스 노트 헤더 |
 | [`../mobile/`](../mobile/) | iOS/Android 릴리스 워크플로, Fastlane |
 
 ## 문서

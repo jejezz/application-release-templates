@@ -15,6 +15,7 @@ Daylight Taskbench에서 하며, 에이전트는 시키지 않는 한 하지 않
 |---|---|
 | 로컬 방식: 패키징·업로드 스크립트 | [`scripts/package.sh`](scripts/package.sh) |
 | CI 방식: `publish` 입력으로 게시하는 워크플로 | [`.github/workflows/release-ci.yml`](.github/workflows/release-ci.yml) |
+| 비공개 저장소의 선택: Windows만 GitHub에서 빌드 | [`.github/workflows/build-windows.yml`](.github/workflows/build-windows.yml) |
 | 릴리스 노트 머리말 | [`.github/release-notes-header.md`](.github/release-notes-header.md) |
 | Windows Inno Setup 스크립트 | [`installer/windows/app.iss`](installer/windows/app.iss) |
 | Linux 설치 스크립트 | [`linux/install.sh`](linux/install.sh) |
@@ -53,6 +54,21 @@ scripts/package.sh --check
 | macOS | Xcode, CocoaPods(`macos/Podfile`이 있을 때), `brew install create-dmg`, 키체인에 "Developer ID Application" 인증서, 공증 정보 저장: `xcrun notarytool store-credentials daylight-notary --apple-id <Apple ID> --team-id <Team ID>` (앱 암호를 물어봅니다) |
 | Windows | Git for Windows, Visual Studio(C++를 사용한 데스크톱 개발), Inno Setup 6 |
 | Linux | `clang cmake ninja-build pkg-config libgtk-3-dev liblzma-dev` |
+
+### Windows PC 없이 Windows 설치 파일 만들기
+
+`build-windows.yml`을 함께 복사해 두면 원할 때만 GitHub에서 Windows 설치 파일을
+만들 수 있습니다. 비공개 저장소의 Actions 사용 시간을 쓰므로 손으로만 실행합니다.
+
+```bash
+gh workflow run build-windows.yml --ref staging      # 시험용, 이름에 커밋이 붙음
+gh workflow run build-windows.yml --ref v1.4.2       # 릴리스에 올릴 것
+gh run download <실행 번호> --name windows-installer
+```
+
+빌드 내용은 `scripts/package.sh`를 그대로 따릅니다. `app_tools`에 Flutter와 Inno
+Setup 말고 다른 준비물을 적은 앱은 워크플로에 설치 단계를 더합니다. 규칙은
+[workflow.md](../conventions/workflow.md)의 "비공개 저장소의 예외"에 있습니다.
 
 ## CI 방식 (공개 저장소)
 
@@ -113,6 +129,8 @@ gh workflow run release-ci.yml --ref main
        dart-define, 추가 준비물, 빌드 앞뒤 단계)은 스크립트 위쪽 "this app"
        블록에만 적습니다. 그래야 템플릿이 바뀌었을 때 그 블록만 남기고
        통째로 바꿀 수 있습니다.
+     - 로컬 방식의 선택: `.github/workflows/build-windows.yml` → 저장소 루트
+       `.github/workflows/`
      - CI(공개): `.github/workflows/release-ci.yml` → 저장소 루트
        `.github/workflows/`
    - `linux/install.sh` → 저장소 루트 `linux/`

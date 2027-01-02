@@ -133,7 +133,9 @@ Assets:
   Copy `$T/desktop/.github/release-notes-header.md`, `installer/windows/app.iss`,
   `linux/install.sh`, plus: public → `.github/workflows/release-ci.yml`;
   private → `scripts/package.sh` (add `/dist/` to `.gitignore` and `*.sh text
-  eol=lf` to `.gitattributes`). Whatever the way, also add the generated plugin files to
+  eol=lf` to `.gitattributes`), and, when the app ships for Windows,
+  `.github/workflows/build-windows.yml` (builds only the Windows installer, only
+  by hand). Whatever the way, also add the generated plugin files to
   `.gitattributes` as `text eol=lf` (`macos/Flutter/GeneratedPluginRegistrant.swift`,
   `windows/flutter/generated_plugin_registrant.*`, `windows/flutter/generated_plugins.cmake`;
   see `desktop/README.md` step 2) and add `target_compile_options(${TARGET} PRIVATE /utf-8)`
